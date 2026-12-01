@@ -264,7 +264,64 @@
             prepocitaj();
         }
 
+        /* ---- Dátum pod podpismi (finančná kontrola) ----
+           Pravidlá: aktuálny dátum, najviac 14 kalendárnych dní od dátumu výlepu; ak výlep pripadá na posledné
+           2 týždne mesiaca, najneskôr posledný deň toho mesiaca; vždy pracovný deň (inak najbližší predchádzajúci). */
+        function velkaNoc(rok) { // Gaussov algoritmus — Veľkonočná nedeľa
+            var a = rok % 19, b = Math.floor(rok / 100), c = rok % 100;
+            var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+            var h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+            var l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+            var mes = Math.floor((h + l - 7 * m + 114) / 31), den = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(rok, mes - 1, den);
+        }
+        function jeSviatok(d) {
+            var m = d.getMonth() + 1, den = d.getDate();
+            var fix = ['1.1', '6.1', '1.5', '8.5', '5.7', '29.8', '1.9', '15.9', '1.11', '17.11', '24.12', '25.12', '26.12'];
+            if (fix.indexOf(den + '.' + m) !== -1) { return true; }
+            var vn = velkaNoc(d.getFullYear());
+            var piatok = new Date(vn.getFullYear(), vn.getMonth(), vn.getDate() - 2);
+            var pondelok = new Date(vn.getFullYear(), vn.getMonth(), vn.getDate() + 1);
+            return (d.getMonth() === piatok.getMonth() && den === piatok.getDate()) ||
+                   (d.getMonth() === pondelok.getMonth() && den === pondelok.getDate());
+        }
+        function jePracovny(d) { var w = d.getDay(); return w !== 0 && w !== 6 && !jeSviatok(d); }
+        function naPracovny(d) {
+            var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            while (!jePracovny(x)) { x.setDate(x.getDate() - 1); }
+            return x;
+        }
+        function dd(d) { return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
+
+        var podpisManual = false;
+        function datumPodpisu() {
+            var dnes = new Date(); dnes = new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate());
+            // najskorší dátum výlepu spomedzi položiek s obdobím
+            var od = null;
+            rows.forEach(function (r) {
+                if (!r.hasPeriod || !r.od) { return; }
+                var p = r.od.split('-');
+                var x = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+                if (!od || x < od) { od = x; }
+            });
+            var d = dnes;
+            if (od) {
+                var limit = new Date(od.getFullYear(), od.getMonth(), od.getDate() + 14);
+                var posledny = new Date(od.getFullYear(), od.getMonth() + 1, 0);
+                if (od.getDate() > posledny.getDate() - 14 && posledny < limit) { limit = posledny; }
+                if (limit < d) { d = limit; }
+            }
+            return naPracovny(d);
+        }
+        function aktualizujDatumPodpisu() {
+            if (podpisManual) { return; }
+            var t = dd(datumPodpisu());
+            $('#f-d1, #f-d2').text(t);
+        }
+        $('#f-d1, #f-d2').on('input', function () { podpisManual = true; }); // ručná úprava sa už neprepisuje
+
         function prepocitaj() {
+            aktualizujDatumPodpisu();
             // súčet zaokrúhlených súm položiek (tak ako sú vytlačené), nie zaokrúhlený súčet nezaokrúhlených
             var total = rows.reduce(function (s, r) { return s + Math.round((r.cena || 0) * r.kusy * 100) / 100; }, 0);
             $('#fakt-suma').text(f2r(total) + ' €');
