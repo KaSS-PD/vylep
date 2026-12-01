@@ -223,7 +223,7 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
         <div class="fa4-fk-pod">
             <span>Dátum:</span>
             <span contenteditable="true" class="fa4-fk-date" id="f-d2">02.06.2026</span>
-            <span class="fa4-fk-grow" style="display:flex;align-items:baseline;gap:3px;">Meno, priezvisko, podpis štatutára: Mgr. Dana Horná<span style="flex:1;border-bottom:1px dotted #000;margin-bottom:2px;margin-left:4px;min-width:20px;"></span></span>
+            <span class="fa4-fk-grow" style="display:flex;align-items:baseline;gap:3px;">Meno, priezvisko, podpis štatutára: Bc. Zuzana Adamiková<span style="flex:1;border-bottom:1px dotted #000;margin-bottom:2px;margin-left:4px;min-width:20px;"></span></span>
         </div>
         <div style="margin-top:3px;color:#888;font-size:7.5pt;">/* nehodiace sa prečiarknuť</div>
     </div>
