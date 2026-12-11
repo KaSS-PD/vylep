@@ -286,14 +286,14 @@ html { color-scheme: dark; }
 .kp-th-num   { width: 28px; }
 .kp-th-platba{ width: 40px; }
 .kp-th-fmt   { width: 44px; }
-.kp-th-kusy  { width: 72px; }
+.kp-th-kusy  { width: 48px; }
 .kp-th-org   { width: 140px; }
 .kp-th-akcia { width: 200px; }
-.kp-th-date  { width: 112px; }
+.kp-th-date  { width: 96px; }
 .kp-th-sep   { margin: 0 11px; color: rgba(255,255,255,.38); font-weight: 300; }
 
 /* Krátky formát dátumu dd.mm */
-.kp-date-cell { min-width: 104px; text-align: center; white-space: nowrap; }
+.kp-date-cell { min-width: 90px; text-align: center; white-space: nowrap; }
 .kp-date-part { position: relative; display: inline-block; }
 .kp-date-sep  { color: rgba(255,255,255,.38); font-weight: 300; font-size: 12px; margin: 0 1px; }
 .kp-date-txt {
@@ -307,7 +307,7 @@ html { color-scheme: dark; }
     position: absolute; opacity: 0; pointer-events: none;
     width: 1px; height: 1px; top: 0; left: 0;
 }
-.kp-th-sm    { width: 62px; }
+.kp-th-sm    { width: 54px; }
 .kp-th-num2  { width: 72px; }
 .kp-th-note  { width: 100px; }
 .kp-th-act   { width: 76px; }
