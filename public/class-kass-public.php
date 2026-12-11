@@ -259,7 +259,7 @@ class KASS_Vylep_Public {
         $orgs = KASS_Vylep_DB::get_organizacie();
         ?>
         <div class="kp-fullwidth">
-        <div class="kp-app kp-nacitava" id="kp-app">
+        <div class="kp-app" id="kp-app">
 
             <!-- Sticky horný panel: hlavička + toolbar -->
             <div class="kp-sticky-top">
@@ -400,7 +400,7 @@ class KASS_Vylep_Public {
                             <td class="kp-sum" id="kp-sum-fak">—</td>
                             <td class="kp-sum" id="kp-sum-zad">—</td>
                             <td class="kp-sum" id="kp-sum-kar">—</td>
-                            <td colspan="2"></td>
+                            <td></td>
                         </tr>
                     </tfoot>
                 </table>

@@ -265,10 +265,8 @@ html { color-scheme: dark; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.35); }
 ::-webkit-scrollbar-corner { background: #121212; }
 
-/* Kým sa nedoplnia všetky riadky, hlavička a tabuľka sú skryté (bez skákania stĺpcov); poistka: ukážu sa po 5 s */
-.kp-app.kp-nacitava .kp-head-wrap, .kp-app.kp-nacitava .kp-table-wrap { visibility: hidden; animation: kp-ukaz 0s linear 5s forwards; }
-@keyframes kp-ukaz { to { visibility: visible; } }
-.kp-table { width: 100%; border-collapse: collapse; background: rgba(15,15,15,.85); table-layout: auto; }
+/* Pevné rozloženie: šírky stĺpcov určujú nadpisy (kp-th-…), nie obsah – pri dopĺňaní riadkov sa stĺpce neposúvajú */
+.kp-table { width: 100%; min-width: 1600px; border-collapse: collapse; background: rgba(15,15,15,.85); table-layout: fixed; }
 
 .kp-table thead th {
     background: rgba(0,0,0,.85);
