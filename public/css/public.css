@@ -442,10 +442,10 @@ input[type="number"].kp-inp { text-align: center; }
     border: none; background: none; cursor: pointer;
     padding: 4px; border-radius: 5px; line-height: 0;
     text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
-    color: rgba(255,255,255,.55);
+    color: rgba(255,255,255,.4);
 }
 /* jednoduché jednofarebné ikonky (uložiť, tlač podkladu k faktúre, zmazať) */
-.kp-btn-save svg, .kp-btn-del svg, .kp-btn-fakt svg { display: block; }
+.kp-btn-save svg, .kp-btn-del svg, .kp-btn-fakt svg { display: block; width: 15px; height: 15px; stroke-width: 1.4; }
 .kp-btn-save:hover, .kp-btn-fakt:hover { color: #fff; background: rgba(255,255,255,.1); }
 .kp-btn-del:hover   { color: #f87171; background: rgba(248,113,113,.12); }
 
