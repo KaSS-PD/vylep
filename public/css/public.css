@@ -138,7 +138,7 @@ body.kp-scroll-lock {
     background: transparent;
     margin-bottom: 8px; /* medzera medzi názvami stĺpcov a rámčekom tabuľky */
 }
-/* Vľavo prázdny stĺpec široký ako pás bočného posuvníka vpravo (šírku meria table.js) – bez čiar */
+/* Vľavo prázdny stĺpec široký ako pás bočného posuvníka vpravo (šírku meria kpEdgeFix hneď za tabuľkou) – bez čiar */
 .kp-table thead tr th.kp-th-edge, .kp-table tr td.kp-edge { width: var(--kp-gut, 0px); min-width: 0; padding: 0 !important; border: none !important; box-shadow: none !important; background: transparent !important; }
 .kp-head-table {
     width: 100%;
