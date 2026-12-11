@@ -284,8 +284,8 @@ html { color-scheme: dark; }
 
 /* Šírky */
 .kp-th-num   { width: 28px; }
-.kp-th-platba{ width: 50px; }
-.kp-th-fmt   { width: 66px; }
+.kp-th-platba{ width: 40px; }
+.kp-th-fmt   { width: 44px; }
 .kp-th-kusy  { width: 72px; }
 .kp-th-org   { width: 140px; }
 .kp-th-akcia { width: 200px; }
