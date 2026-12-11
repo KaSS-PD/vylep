@@ -289,10 +289,12 @@ html { color-scheme: dark; }
 .kp-th-kusy  { width: 72px; }
 .kp-th-org   { width: 140px; }
 .kp-th-akcia { width: 200px; }
-.kp-th-date  { width: 52px; }
+.kp-th-date  { width: 112px; }
 
 /* Krátky formát dátumu dd.mm */
-.kp-date-cell { position: relative; min-width: 46px; text-align: center; }
+.kp-date-cell { min-width: 104px; text-align: center; white-space: nowrap; }
+.kp-date-part { position: relative; display: inline-block; }
+.kp-date-sep  { color: rgba(255,255,255,.38); font-weight: 300; font-size: 12px; margin: 0 1px; }
 .kp-date-txt {
     display: inline-block; cursor: pointer; font-size: 12px;
     color: #d1d5db; padding: 4px 4px; border-radius: 5px;
