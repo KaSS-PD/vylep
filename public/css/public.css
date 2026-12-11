@@ -166,7 +166,7 @@ body.kp-scroll-lock {
     margin-bottom: 10px; gap: 10px; flex-wrap: wrap;
 }
 .kp-header-left  { display: flex; align-items: center; gap: 10px; }
-.kp-header-logo { display: block; height: 31px; width: auto; margin-right: 4px; }
+.kp-header-logo { display: block; height: 22px; width: auto; margin-right: 2px; }
 .kp-header-title { font-size: 15px; font-weight: 700; color: #fff; }
 .kp-header-sub   { font-size: 11px; color: rgba(255,255,255,.5); }
 .kp-header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
