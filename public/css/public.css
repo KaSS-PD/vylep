@@ -290,7 +290,7 @@ html { color-scheme: dark; }
 .kp-th-org   { width: 140px; }
 .kp-th-akcia { width: 200px; }
 .kp-th-date  { width: 112px; }
-.kp-th-sep   { margin: 0 7px; }
+.kp-th-sep   { margin: 0 11px; }
 
 /* Krátky formát dátumu dd.mm */
 .kp-date-cell { min-width: 104px; text-align: center; white-space: nowrap; }
