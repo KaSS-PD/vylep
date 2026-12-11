@@ -1052,6 +1052,13 @@
                 if (rh) { document.documentElement.style.setProperty('--kp-row-h', rh + 'px'); }
                 main.classList.add('kp-fixh');
             }
+            // Rovnaká medzera vľavo ako vpravo (tam je pás bočného posuvníka) – riadky a čiary nekončia pri okraji
+            var tw = main.closest('.kp-table-wrap');
+            if (tw) {
+                var tcs = getComputedStyle(tw);
+                var gut = tw.offsetWidth - tw.clientWidth - parseFloat(tcs.borderLeftWidth) - parseFloat(tcs.borderRightWidth);
+                document.documentElement.style.setProperty('--kp-gut', Math.max(0, gut) + 'px');
+            }
             var src = main.querySelectorAll('thead th');
             var dst = head.querySelectorAll('thead th');
             head.style.width = main.offsetWidth + 'px';
@@ -1091,7 +1098,9 @@
         var headWrap = document.getElementById('kp-head-wrap');
         if (tblWrap && headWrap) {
             tblWrap.addEventListener('scroll', function () {
-                headWrap.scrollLeft = tblWrap.scrollLeft;
+                // posun cez transform – hlavička tak dôjde až na koniec, aj keď by jej vlastný scroll skončil skôr
+                var ht = document.getElementById('kp-head-table');
+                if (ht) { ht.style.transform = 'translateX(' + (-tblWrap.scrollLeft) + 'px)'; }
             }, { passive: true });
         }
 
