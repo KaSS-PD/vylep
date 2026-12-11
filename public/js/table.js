@@ -151,6 +151,8 @@
                         position:    'below center',
                         locale:      FP_SK,
                         disable:     [ function(date) { return date.getDay() !== 2; } ],   // OD aj DO len utorky
+                        onOpen:  function () { $txt.addClass('kp-open'); },    // rámček ostane, kým je kalendár otvorený
+                        onClose: function () { $txt.removeClass('kp-open'); },
                         onChange: function(selectedDates, dateStr) {
                             if (!selectedDates.length) { return; }
                             $inp.val(dateStr);
@@ -1007,6 +1009,10 @@
 
         // Ukotvená hlavička stĺpcov — synchronizuj šírky s reálnou tabuľkou
         function syncHeadWidths() {
+            // Rámček Organizácie má rovnakú výšku ako tlačidlo Platba
+            var pb = document.querySelector('#kp-table .kp-platba-btn');
+            var pbh = pb ? pb.getBoundingClientRect().height : 0;
+            if (pbh) { document.documentElement.style.setProperty('--kp-ctl-h', pbh + 'px'); }
             var main = document.getElementById('kp-table');
             var head = document.getElementById('kp-head-table');
             if (!main || !head) { return; }
