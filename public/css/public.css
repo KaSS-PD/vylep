@@ -184,6 +184,12 @@ body.kp-scroll-lock {
 .kp-header-left  { display: flex; align-items: center; gap: 10px; }
 .kp-header-logo { display: block; height: 22px; width: auto; margin-right: 2px; }
 .kp-header-title { font-size: 15px; font-weight: 700; color: #fff; }
+/* Nadpis ďalej od loga, oddelený tenkou čiarou; písmo ako názvy stĺpcov – veľké písmená s rozostupom, tenšie */
+.kp-header .kp-header-title {
+    margin-left: 10px; padding-left: 18px; border-left: 1px solid rgba(255,255,255,.2);
+    font-size: 13px; font-weight: 400; text-transform: uppercase; letter-spacing: .16em;
+    color: rgba(255,255,255,.9); line-height: 22px;
+}
 .kp-header-sub   { font-size: 11px; color: rgba(255,255,255,.5); }
 .kp-header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .kp-sel-rok {
