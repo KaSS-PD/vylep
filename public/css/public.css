@@ -151,6 +151,8 @@ body.kp-scroll-lock {
 }
 .kp-table.kp-head-table { background: transparent !important; }
 .kp-head-table thead th { background: transparent !important; border-right-color: transparent !important; border-bottom: none !important; }
+/* Názvy stĺpcov o kúsok menšie a menej výrazné */
+.kp-head-table thead th { font-size: 10px !important; color: rgba(255,255,255,.6) !important; }
 
 /* Pôvodná hlavička v scrollovacej tabuľke — neviditeľná, len drží šírky stĺpcov */
 .kp-table thead.kp-thead-src th {
