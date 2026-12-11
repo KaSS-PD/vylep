@@ -279,6 +279,17 @@ html { color-scheme: dark; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 6px; border: 2px solid #121212; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.35); }
 ::-webkit-scrollbar-corner { background: #121212; }
+/* Rámček tabuľky: rovnaké pozadie ako riadky aj pod posuvníkom, aby horné rohy boli čisto zaoblené
+   a pás posuvníka vpravo neprerušoval rámček. Posuvník nezačína až v rohu. */
+.kp-table-wrap { background: linear-gradient(rgba(255,255,255,.06), rgba(255,255,255,.06)), rgba(15,15,15,.85); }
+.kp-table-wrap .kp-table { background: transparent; }
+.kp-table-wrap .kp-row td { background: transparent; } /* farbu riadkov dáva rámček, aby bola rovnaká aj pod posuvníkom */
+.kp-table-wrap::-webkit-scrollbar,
+.kp-table-wrap::-webkit-scrollbar-track,
+.kp-table-wrap::-webkit-scrollbar-corner { background: transparent; }
+.kp-table-wrap::-webkit-scrollbar-track { margin: 8px 0; }
+.kp-table-wrap::-webkit-scrollbar-thumb { border-color: transparent; background-clip: padding-box; }
+.kp-table-wrap { scrollbar-color: rgba(255,255,255,.22) transparent; }
 
 /* Pevné rozloženie: šírky stĺpcov určujú nadpisy (kp-th-…), nie obsah – pri dopĺňaní riadkov sa stĺpce neposúvajú */
 .kp-table { width: 100%; min-width: 1600px; border-collapse: collapse; background: rgba(15,15,15,.85); table-layout: fixed; }
