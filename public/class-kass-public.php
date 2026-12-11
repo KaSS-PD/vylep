@@ -273,6 +273,7 @@ class KASS_Vylep_Public {
                     </div>
                 </div>
                 <div class="kp-header-right">
+                    <span id="kp-status" class="kp-status"></span>
                     <div style="display:inline-flex;align-items:center;gap:6px;">
                         <label style="color:rgba(255,255,255,.75);font-size:13px;">Rok:</label>
                         <select onchange="location.href=this.value" class="kp-sel-rok">
@@ -281,6 +282,7 @@ class KASS_Vylep_Public {
                             <?php endfor; ?>
                         </select>
                     </div>
+                    <button class="kp-btn-print kp-btn-filter" id="kp-btn-filter" type="button" title="Filtre" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button>
                     <button class="kp-btn-add" id="kp-add-row" type="button">+ Pridať riadok</button>
                     <button id="kp-btn-vylep-list" class="kp-btn-print" type="button" onclick="kassVylepList()">📋 Výlep</button>
                     <button class="kp-btn-print" onclick="window.print()" type="button">🖨 Tlačiť</button>
@@ -288,7 +290,7 @@ class KASS_Vylep_Public {
             </div>
 
             <!-- Toolbar -->
-            <div class="kp-toolbar">
+            <div class="kp-toolbar kp-skryty" id="kp-toolbar">
                 <div class="kp-toolbar-left">
                     <!-- Filter organizácie -->
                     <div class="kp-filter-wrap">
@@ -323,7 +325,6 @@ class KASS_Vylep_Public {
                     </div>
                 </div>
                 <div class="kp-toolbar-right">
-                    <span id="kp-status" class="kp-status"></span>
                 </div>
             </div>
 

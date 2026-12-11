@@ -189,6 +189,16 @@ body.kp-scroll-lock {
 .kp-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
 .kp-toolbar-left  { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .kp-toolbar-right { display: flex; align-items: center; gap: 10px; }
+/* Filtre sú skryté, ukáže ich ikonka filtra v hlavičke */
+.kp-toolbar.kp-skryty { display: none; }
+.kp-btn-filter { display: inline-flex; align-items: center; justify-content: center; padding: 7px 10px; position: relative; }
+.kp-btn-filter svg { display: block; }
+.kp-btn-filter.kp-otvorene { background: rgba(255,255,255,.22); }
+/* Bodka = niektorý filter je zapnutý */
+.kp-btn-filter.kp-filter-on::after {
+    content: ''; position: absolute; top: 3px; right: 3px;
+    width: 7px; height: 7px; border-radius: 50%; background: #c0392b;
+}
 .kp-btn-add {
     background: #c0392b; color: #fff; border: none;
     padding: 8px 18px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
