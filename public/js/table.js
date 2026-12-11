@@ -563,6 +563,7 @@
             + '<td class="kp-num"><span class="kp-num-edit" contenteditable="true">' + num + '</span>.</td>'
             + '<td>' + platbaDropHtml('Zadarmo') + '</td>'
             + '<td>' + fmtDropHtml('A3') + '</td>'
+            + '<td class="kp-gap"></td>'
             + '<td class="kp-org-cell"><div class="kp-ac-wrap">'
             +   '<input type="text" class="kp-inp kp-ac-input" placeholder="Začni písať…" autocomplete="off">'
             +   '<input type="hidden" class="kp-ac-id" value="0">'
