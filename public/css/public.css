@@ -734,4 +734,4 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
 .kp-rok-drop { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-width: 0; max-height: calc(7 * 30px + 2px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; } /* naraz 7 rokov, ďalšie sa posúvajú kolieskom – bez viditeľnej lišty */
 .kp-rok-drop::-webkit-scrollbar { display: none; }
 .kp-rok-drop .kp-rok-opt { display: block; text-align: center; height: 30px; line-height: 29px; box-sizing: border-box; padding: 0 16px; font-size: 13px; text-decoration: none; color: #e5e7eb; }
-.kp-rok-drop .kp-rok-opt.kp-rok-akt { color: #fff; font-weight: 700; background: rgba(192,57,43,.25); }
+.kp-rok-drop .kp-rok-opt.kp-rok-akt { color: #fff; font-weight: 700; background: rgba(255,255,255,.1); }
