@@ -243,8 +243,6 @@ class KASS_Vylep_Public {
                             <?php endfor; ?>
                         </select>
                     </form>
-                    <span class="kp-username"><?php echo esc_html( $user->display_name ); ?></span>
-                    <a href="<?php echo esc_url( $logout_url ); ?>" class="kp-logout">Odhlásiť</a>
                 </div>
             </div>
 
@@ -286,7 +284,6 @@ class KASS_Vylep_Public {
                 </div>
                 <div class="kp-toolbar-right">
                     <span id="kp-status" class="kp-status"></span>
-                    <span id="kp-count" class="kp-count"></span>
                     <button id="kp-btn-vylep-list" class="kp-btn-print" type="button" onclick="kassVylepList()">📋 Výlep</button>
                     <button class="kp-btn-print" onclick="window.print()" type="button">🖨 Tlačiť</button>
                 </div>
