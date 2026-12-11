@@ -438,9 +438,9 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
     border-color: transparent !important;
     color: #e5e7eb !important;
 }
-/* Organizácia: pri prechode myšou rovnaký rámček ako Platba (pri písaní bez rámčeka) */
-.kp-ac-wrap { border-radius: 5px; }
-.kp-ac-wrap:hover:not(:focus-within) { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+/* Organizácia: rovnaký rámček ako Platba – pri prechode myšou aj pri písaní */
+.kp-ac-wrap { border-radius: 5px; padding: 1px 0; margin: -1px 0; } /* výška 25 px ako Platba, text ostáva na mieste */
+.kp-ac-wrap:hover, .kp-ac-wrap:focus-within { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
 
 /* Univerzálny override — všetky inputy v riadkoch */
 .kp-row td input,
