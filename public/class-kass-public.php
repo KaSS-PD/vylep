@@ -297,8 +297,17 @@ class KASS_Vylep_Public {
                         <label class="kp-filter-label">Filtrovať:</label>
                         <select id="kp-filter-org" class="kp-filter-sel">
                             <option value="">— všetky organizácie —</option>
-                            <?php foreach ( $orgs as $o ) : ?>
-                                <option value="<?php echo esc_attr( $o->nazov ); ?>"><?php echo esc_html( $o->nazov ); ?></option>
+                            <?php
+                            // Názvy tak, ako sú napísané v tabuľke (stĺpec Organizácia) za zobrazený rok – nie oficiálne názvy odberateľov
+                            $org_nazvy = array();
+                            foreach ( $vylepy as $v ) {
+                                $nz = trim( (string) ( $v->organizacia_nazov ?? '' ) );
+                                if ( $nz !== '' ) { $org_nazvy[ $nz ] = true; }
+                            }
+                            $org_nazvy = array_keys( $org_nazvy );
+                            if ( class_exists( 'Collator' ) ) { $col = new Collator( 'sk_SK' ); $col->sort( $org_nazvy ); } else { natcasesort( $org_nazvy ); }
+                            foreach ( $org_nazvy as $nz ) : ?>
+                                <option value="<?php echo esc_attr( $nz ); ?>"><?php echo esc_html( $nz ); ?></option>
                             <?php endforeach; ?>
                         </select>
                         <select id="kp-filter-mes" class="kp-filter-sel" style="min-width:120px;">
