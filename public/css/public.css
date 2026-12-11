@@ -425,7 +425,13 @@ html { color-scheme: dark; }
     position: sticky;
     bottom: 0;
     z-index: 9;
-    background: rgba(30,30,30,.98);
+    background: rgb(30,30,30); /* nepriehľadné – riadky za Spolu nepresvitajú (farba = farba riadkov v rámčeku) */
+}
+/* Riadky sa pri Spolu strácajú jemným prechodom (10 px nad riadkom Spolu) */
+.kp-table tfoot tr td::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px;
+    background: linear-gradient(to bottom, rgba(30,30,30,0), rgb(30,30,30));
+    pointer-events: none;
 }
 
 /* Inputy a selecty */
@@ -589,6 +595,8 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
 @media print {
     html, body { background: #fff !important; color: #000 !important; }
     .kp-sticky-top, .kp-header, .kp-toolbar, .kp-actions, .kp-logout { display: none !important; }
+    .kp-body::after, .kp-table tfoot tr td::before { display: none !important; }
+    .kp-table-wrap > .kp-table { margin-top: 0 !important; }
     .kp-fullwidth {
         position: static !important;
         display: block !important;
@@ -766,6 +774,15 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
 
 /* ===== Telo stránky (tabuľka) ===== */
 .kp-body { flex: 1 1 auto; min-height: 0; position: relative; display: flex; flex-direction: column; }
+/* Hore v rámčeku sa riadky pri posúvaní strácajú jemným prechodom (16 px pod hornou medzerou).
+   Prekrytie je mimo posúvanej plochy, posuvník vpravo nezakrýva. Tabuľka má navrchu 16 px miesta,
+   aby ani úplne prvý riadok po vyrolovaní hore nebol stlmený. */
+.kp-body::after {
+    content: ''; position: absolute; z-index: 12; pointer-events: none;
+    top: 15px; left: 1px; right: calc(1px + var(--kp-gut, 15px)); height: 16px;
+    background: linear-gradient(to bottom, rgb(30,30,30), rgba(30,30,30,0));
+}
+.kp-table-wrap > .kp-table { margin-top: 16px; }
 
 .kp-btn-vylep-list {
     background: rgba(255,255,255,.1) !important; border: 1px solid rgba(255,255,255,.2) !important;
@@ -779,6 +796,7 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
 /* Výber roku v hlavičke: vzhľad a rámček ako Platba, zoznam rokov sa otvára dole */
 .kp-rok-wrap { position: relative; display: inline-block; }
 .kp-rok-btn { width: auto; padding: 4px 10px; font-size: 13px; color: #e5e7eb; }
+.kp-platba-btn.kp-rok-btn { color: #c0392b; } /* rok červenou – rovnaká červená ako tlačidlo Pridať riadok */
 .kp-rok-btn.kp-open { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
 .kp-rok-drop { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-width: 0; max-height: calc(7 * 30px + 2px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; } /* naraz 7 rokov, ďalšie sa posúvajú kolieskom – bez viditeľnej lišty */
 .kp-rok-drop::-webkit-scrollbar { display: none; }
