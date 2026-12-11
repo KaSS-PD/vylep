@@ -56,6 +56,7 @@ class KASS_Vylep_DB {
             vylep_suma DECIMAL(10,2) DEFAULT 0,
             tlac DECIMAL(10,2) DEFAULT 0,
             tlac_bez_dph DECIMAL(10,2) DEFAULT 0,
+            tlac_riadky TEXT,
             ine DECIMAL(10,2) DEFAULT 0,
             poznamka TEXT,
             plochy_sposob VARCHAR(10) DEFAULT 'vsetky',
@@ -71,6 +72,8 @@ class KASS_Vylep_DB {
         dbDelta( $sql_vylep );
         // Migrácia — pridaj stĺpec ak neexistuje (staršie inštalácie)
         $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS tlac_bez_dph DECIMAL(10,2) DEFAULT 0 AFTER tlac" );
+        // Riadky tlačovej kalkulačky (formát, typ, kusy) ako JSON — aby podklad k faktúre poznal počet kusov tlače
+        $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS tlac_riadky TEXT AFTER tlac_bez_dph" );
         $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS plochy_sposob VARCHAR(10) DEFAULT 'vsetky'" );
         $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS plochy_vyber VARCHAR(255) DEFAULT ''" );
         $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS orientacia VARCHAR(1) DEFAULT 'v'" );
@@ -237,12 +240,41 @@ class KASS_Vylep_DB {
             'orientacia'        => $orientacia,
         );
 
+        // Riadky tlače sa menia len vtedy, keď ich formulár poslal (uloženie z administrácie ich nemaže)
+        if ( array_key_exists( 'tlac_riadky', $data ) ) {
+            $fields['tlac_riadky'] = self::sanitize_tlac_riadky( $data['tlac_riadky'] );
+        }
+
         if ( $id ) {
             $wpdb->update( $t, $fields, array( 'id' => $id ) );
             return $id;
         }
         $wpdb->insert( $t, $fields );
         return $wpdb->insert_id;
+    }
+
+    /**
+     * Riadky tlačovej kalkulačky: [{fmt: A4|A3, typ: cb|cb2|far, ks: >=1}] → JSON (prázdny reťazec, keď nie sú).
+     */
+    public static function sanitize_tlac_riadky( $raw ) {
+        $lines = is_array( $raw ) ? $raw : json_decode( wp_unslash( (string) $raw ), true );
+        $out   = array();
+        if ( is_array( $lines ) ) {
+            foreach ( $lines as $ln ) {
+                if ( ! is_array( $ln ) ) { continue; }
+                $fmt = in_array( $ln['fmt'] ?? '', array( 'A4', 'A3' ), true ) ? $ln['fmt'] : 'A3';
+                $typ = in_array( $ln['typ'] ?? '', array( 'cb', 'cb2', 'far' ), true ) ? $ln['typ'] : 'far';
+                $ks  = max( 1, (int) ( $ln['ks'] ?? 1 ) );
+                $out[] = array( 'fmt' => $fmt, 'typ' => $typ, 'ks' => $ks );
+            }
+        }
+        return $out ? wp_json_encode( $out ) : '';
+    }
+
+    /** Riadky tlače záznamu ako pole (prázdne, keď nie sú uložené). */
+    public static function tlac_riadky( $v ) {
+        $lines = json_decode( (string) ( $v->tlac_riadky ?? '' ), true );
+        return is_array( $lines ) ? $lines : array();
     }
 
     /**

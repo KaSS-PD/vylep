@@ -49,19 +49,52 @@ function kass_fakt_polozky( $v ) {
         $tlac_bez = round( (float) $v->tlac / KASS_Vylep_Cennik::DPH, 4 );
     }
     if ( $tlac_bez > 0 ) {
-        $tlac_kusy = max( 1, (int) $v->kusy ); // rovnaký počet kusov ako výlep
-        $out[] = array(
+        $tlac_base = array(
             'popis'     => 'Tlač – ' . $v->nazov_akcie,
-            'fmt'       => $v->format,
             'oi'        => 0,
-            'kusy'      => $tlac_kusy,
-            'cena'      => round( $tlac_bez / $tlac_kusy, 4 ), // cena za kus bez DPH z cenníka
             'od'        => $v->datum_od,
             'do'        => $v->datum_do,
             'org_nazov' => $v->organizacia_nazov,
-            'manual'    => true,  // cena je odvodená z tlačovej kalkulačky — neprepočítavať z cenníka výlepu
+            'manual'    => true,  // cena je z tlačovej kalkulačky — neprepočítavať z cenníka výlepu
             'hasPeriod' => false, // tlač nemá obdobie výlepu
         );
+        // Počet kusov tlače z uložených riadkov tlačovej kalkulačky (formát, typ, kusy)
+        $riadky = KASS_Vylep_DB::tlac_riadky( $v );
+        $matica = $riadky ? KASS_Vylep_Cennik::get_tlac_matrix() : array();
+        $typy   = array( 'cb' => 'ČB', 'cb2' => 'ČB obojstranne', 'far' => 'farebne' );
+        $tlac_out = array();
+        foreach ( $riadky as $ln ) {
+            $bez = (float) ( $matica[ $ln['fmt'] ][ $ln['typ'] ]['bez'] ?? 0 );
+            if ( $bez <= 0 ) { $tlac_out = array(); break; } // chýba cena v cenníku → náhradný spôsob nižšie
+            $tlac_out[] = array_merge( $tlac_base, array(
+                'popis' => $tlac_base['popis'] . ( count( $riadky ) > 1 ? ' (' . $ln['fmt'] . ' ' . $typy[ $ln['typ'] ] . ')' : '' ),
+                'fmt'   => $ln['fmt'],
+                'kusy'  => (int) $ln['ks'],
+                'cena'  => $bez,
+            ) );
+        }
+        if ( ! $tlac_out && (float) ( $v->tlac ?? 0 ) > 0 ) {
+            // Staršie záznamy bez uložených riadkov: ak cena tlače presne zodpovedá kusom
+            // farebnej tlače vo formáte výlepu, použi tie kusy (napr. 35,00 € = 25 × A3 farebne).
+            $fmt  = $v->format === 'A4' ? 'A4' : 'A3';
+            $rate = KASS_Vylep_Cennik::get_tlac_matrix()[ $fmt ]['far'] ?? null;
+            if ( $rate && (float) $rate['s'] > 0 && (float) $rate['bez'] > 0 ) {
+                $ks = (int) round( (float) $v->tlac / (float) $rate['s'] );
+                if ( $ks >= 1 && abs( $ks * (float) $rate['s'] - (float) $v->tlac ) < 0.005 ) {
+                    $tlac_out[] = array_merge( $tlac_base, array( 'fmt' => $fmt, 'kusy' => $ks, 'cena' => (float) $rate['bez'] ) );
+                }
+            }
+        }
+        if ( ! $tlac_out ) {
+            // Inak jedna položka za cenu tlače, kusy ako výlep
+            $tlac_kusy = max( 1, (int) $v->kusy );
+            $tlac_out[] = array_merge( $tlac_base, array(
+                'fmt'  => $v->format,
+                'kusy' => $tlac_kusy,
+                'cena' => round( $tlac_bez / $tlac_kusy, 4 ),
+            ) );
+        }
+        $out = array_merge( $out, $tlac_out );
     }
     return $out;
 }

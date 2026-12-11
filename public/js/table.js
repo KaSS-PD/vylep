@@ -379,6 +379,7 @@
             cennik_cena:       $tr.find('.kp-cena').val(),
             tlac:              String($tr.find('.kp-tlac').val()).replace(/\s*€/g, '').replace(',', '.'),
             tlac_bez_dph:      $tr.find('.kp-tlac-bez').val() || 0,
+            tlac_riadky:       $tr.find('.kp-tlac-riadky').val() || '',
             ine:               String($tr.find('.kp-ine').val()).replace(/\s*€/g, '').replace(',', '.'),
         };
 
@@ -573,7 +574,7 @@
             + '<td><div class="kp-kusy-wrap"><button type="button" class="kp-kusy-btn" title="Kusy a plochy">—</button><input type="hidden" class="kp-kusy" name="kusy" value="">' + plochyCellHtml('vsetky', '') + '</div></td>'
             + '<td class="kp-calc"><span class="kp-cena-val">—</span><input type="hidden" class="kp-cena" value="0"></td>'
             + '<td class="kp-calc kp-bold"><span class="kp-vylep-val">—</span></td>'
-            + '<td><input type="text" class="kp-inp kp-tlac" placeholder="0"><input type="hidden" class="kp-tlac-bez" value="0"></td>'
+            + '<td><input type="text" class="kp-inp kp-tlac" placeholder="0"><input type="hidden" class="kp-tlac-bez" value="0"><input type="hidden" class="kp-tlac-riadky" value=""></td>'
             + '<td><input type="text" class="kp-inp kp-ine" placeholder="0"></td>'
             + '<td class="kp-calc"><span class="kp-hot-val">—</span></td>'
             + '<td class="kp-calc"><span class="kp-fak-val">—</span></td>'
@@ -1088,8 +1089,18 @@
             $tlacRow = $tr;
             $('#kp-tlac-lines').empty();
 
-            // Obnov uložené riadky ak existujú
+            // Obnov uložené riadky ak existujú (z tejto návštevy alebo z databázy)
             var saved = $tr.data('tlac-lines');
+            if (!saved) {
+                try { saved = JSON.parse($tr.find('.kp-tlac-riadky').val() || '[]'); } catch (e) { saved = null; }
+            }
+            if ((!saved || !saved.length) && parseNum($tr.find('.kp-tlac').val()) > 0) {
+                // Starší záznam bez uložených riadkov: odhad z ceny (formát riadku, farebne), treba len skontrolovať
+                var oFmt = $tr.find('.kp-format').val() === 'A4' ? 'A4' : 'A3';
+                var oRate = (tlacTC[oFmt] && tlacTC[oFmt].far && tlacTC[oFmt].far.s) || 0;
+                var oKs = oRate ? Math.round(parseNum($tr.find('.kp-tlac').val()) / oRate) : 1;
+                saved = [{ fmt: oFmt, typ: 'far', ks: Math.max(1, oKs) }];
+            }
             if (saved && saved.length) {
                 saved.forEach(function (ln) {
                     var $line = $(tlacLineHtml());
@@ -1125,6 +1136,7 @@
         $('#kp-tlac-clear').on('click', function () {
             if ($tlacRow) {
                 $tlacRow.data('tlac-lines', null);
+                $tlacRow.find('.kp-tlac-riadky').val('');
                 $tlacRow.find('.kp-tlac').val('');
                 $tlacRow.find('.kp-tlac-bez').val(0);
                 recalcRow($tlacRow);
@@ -1142,6 +1154,7 @@
                 lines.push({ fmt: $(this).find('.tl-fmt').val(), typ: $(this).find('.tl-typ').val(), ks: $(this).find('.tl-ks').val() });
             });
             $tlacRow.data('tlac-lines', lines);
+            $tlacRow.find('.kp-tlac-riadky').val(JSON.stringify(lines));
             var formatted = totals.s > 0 ? totals.s.toFixed(2).replace('.', ',') + ' €' : '';
             $tlacRow.find('.kp-tlac').val(formatted);
             $tlacRow.find('.kp-tlac-bez').val(totals.bez.toFixed(2));
