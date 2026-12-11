@@ -176,7 +176,10 @@
     .fa4-placeholder .fa4-ph-cell { min-height: 80px !important; height: 80px !important; }
     .fa4-item-r[style*="min-height"] { min-height: 80px !important; height: 80px !important; }
     #wpcontent, #wpbody-content { margin: 0 !important; padding: 0 !important; }
-    .kass-faktura-wrap { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-    .kass-a4 { box-shadow: none !important; margin: 0 !important; width: 100% !important; padding: 6mm 10mm 6mm 10mm !important; }
-    @page { size: A4 portrait; margin: 12mm; }
+    /* html body … = prebije aj tmavý štýl samostatnej stránky (padding 12px 16px) */
+    html body, html body .kass-faktura-wrap { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+    /* Šírka obsahu ako na obrazovke (210 mm − 2 × 10 mm): okraj strany robí @page, nie odsadenie */
+    html body .kass-a4 { box-shadow: none !important; margin: 0 !important; width: 100% !important; min-height: 0 !important; padding: 0 !important; }
+    .fa4-ico-blok td { white-space: nowrap; }
+    @page { size: A4 portrait; margin: 10mm; }
 }
