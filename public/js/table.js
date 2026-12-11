@@ -423,6 +423,7 @@
 
         var hasFilter = orgVal || mesVal || platbaVal;
         $('#kp-filter-clear').toggle(!!hasFilter);
+        $('#kp-btn-filter').toggleClass('kp-filter-on', !!hasFilter);
         $('#kp-count').text(visible + ' riadkov');
         recalcTotals();
     }
@@ -931,6 +932,14 @@
         $('#kp-filter-org').on('change', applyFilter);
         $('#kp-filter-mes').on('change', applyFilter);
         $('#kp-filter-platba').on('change', applyFilter);
+        // Ikonka filtra v hlavičke ukáže / skryje riadok s filtrami
+        $('#kp-btn-filter').on('click', function () {
+            var $tb = $('#kp-toolbar').toggleClass('kp-skryty');
+            var open = !$tb.hasClass('kp-skryty');
+            $(this).toggleClass('kp-otvorene', open).attr('aria-expanded', open ? 'true' : 'false');
+            if (window.dispatchEvent) { window.dispatchEvent(new Event('resize')); }
+        });
+
         $('#kp-filter-clear').on('click', function () {
             $('#kp-filter-org').val('');
             $('#kp-filter-mes').val('');
