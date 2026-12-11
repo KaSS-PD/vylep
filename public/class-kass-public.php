@@ -417,15 +417,8 @@ class KASS_Vylep_Public {
                 if (!tw) { return; }
                 var tcs = getComputedStyle(tw);
                 var gut = Math.max(0, tw.offsetWidth - tw.clientWidth - parseFloat(tcs.borderLeftWidth) - parseFloat(tcs.borderRightWidth));
-                var edge = main.querySelector('thead th.kp-th-edge'), rs = document.documentElement.style;
-                // tabuľka na 100 % šírky stĺpce pomerne natiahne – šírku prázdneho stĺpca o to zmenšíme
-                for (var k = 0; k < 3 && edge; k++) {
-                    var cur = gut ? (parseFloat(rs.getPropertyValue('--kp-gut')) || gut) : 0;
-                    rs.setProperty('--kp-gut', cur + 'px');
-                    var act = edge.getBoundingClientRect().width;
-                    if (!gut || !act || Math.abs(act - gut) < 0.5) { break; }
-                    rs.setProperty('--kp-gut', (cur * gut / act) + 'px');
-                }
+                // v CSS je 15 px (bežný posuvník) – mení sa len pri inom posuvníku, takže sa zvyčajne nič nepohne
+                if (Math.abs(gut - 15) > 0.5) { document.documentElement.style.setProperty('--kp-gut', gut + 'px'); }
             };
             (function () {
                 window.kpEdgeFix();
