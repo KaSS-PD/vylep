@@ -132,10 +132,10 @@ body.kp-scroll-lock {
     overflow: hidden;
     /* rovnaké miesto vpravo ako bočný posuvník tabuľky, aby nadpisy sedeli nad stĺpcami */
     scrollbar-gutter: stable;
-    border: 1px solid rgba(255,255,255,.08);
+    /* Názvy stĺpcov samostatne nad tabuľkou – bez pozadia a rámčeka */
+    border: 1px solid transparent;
     border-bottom: none;
-    border-radius: 10px 10px 0 0;
-    background: rgba(0,0,0,.85);
+    background: transparent;
 }
 .kp-head-table {
     width: 100%;
@@ -146,6 +146,8 @@ body.kp-scroll-lock {
     position: static;
     box-sizing: border-box; /* šírky sa kopírujú z reálnej tabuľky ako border-box */
 }
+.kp-table.kp-head-table { background: transparent !important; }
+.kp-head-table thead th { background: transparent !important; border-right-color: transparent !important; border-bottom: none !important; }
 
 /* Pôvodná hlavička v scrollovacej tabuľke — neviditeľná, len drží šírky stĺpcov */
 .kp-table thead.kp-thead-src th {
@@ -265,10 +267,9 @@ body.kp-scroll-lock {
        Scroll 0 = koniec zoznamu — žiadny skript ho nevie "vrátiť hore". */
     display: flex;
     flex-direction: column-reverse;
-    border-radius: 0 0 10px 10px;
+    border-radius: 10px;
     box-shadow: 0 4px 20px rgba(0,0,0,.4);
     border: 1px solid rgba(255,255,255,.08);
-    border-top: none;
 }
 /* Tmavé posuvníky (bočný aj spodný) — tieto štýly sa načítajú len na stránke /plagaty/ */
 html { color-scheme: dark; }
