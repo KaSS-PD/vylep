@@ -259,7 +259,7 @@ class KASS_Vylep_Public {
         $orgs = KASS_Vylep_DB::get_organizacie();
         ?>
         <div class="kp-fullwidth">
-        <div class="kp-app" id="kp-app">
+        <div class="kp-app kp-nacitava" id="kp-app">
 
             <!-- Sticky horný panel: hlavička + toolbar -->
             <div class="kp-sticky-top">
