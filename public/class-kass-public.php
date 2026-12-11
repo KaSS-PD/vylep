@@ -275,7 +275,6 @@ class KASS_Vylep_Public {
                 <div class="kp-header-right">
                     <span id="kp-status" class="kp-status"></span>
                     <div style="display:inline-flex;align-items:center;gap:6px;">
-                        <label style="color:rgba(255,255,255,.38);font-weight:300;font-size:13px;">Rok:</label>
                         <div class="kp-rok-wrap">
                             <div class="kp-platba-btn kp-rok-btn" role="button" tabindex="0" title="Vybrať rok"><?php echo (int) $rok; ?></div>
                             <div class="kp-platba-drop kp-rok-drop">
