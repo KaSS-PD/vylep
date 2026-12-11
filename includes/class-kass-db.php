@@ -61,6 +61,7 @@ class KASS_Vylep_DB {
             plochy_sposob VARCHAR(10) DEFAULT 'vsetky',
             plochy_vyber VARCHAR(255) DEFAULT '',
             orientacia VARCHAR(1) DEFAULT 'v',
+            poradie INT NOT NULL DEFAULT 0,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
             KEY datum_od (datum_od),
@@ -73,6 +74,8 @@ class KASS_Vylep_DB {
         $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS plochy_sposob VARCHAR(10) DEFAULT 'vsetky'" );
         $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS plochy_vyber VARCHAR(255) DEFAULT ''" );
         $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS orientacia VARCHAR(1) DEFAULT 'v'" );
+        // Ručné poradie riadkov v tabuľke výlepov (0 = bez ručného poradia, triedi sa podľa dátumu)
+        $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS poradie INT NOT NULL DEFAULT 0" );
 
         $cennik = self::t_cennik();
         $sql_cennik = "CREATE TABLE $cennik (
@@ -175,7 +178,12 @@ class KASS_Vylep_DB {
             $params[] = sprintf( '%04d-01-01', $rok + 1 );
         }
 
-        $sql = "SELECT * FROM $t WHERE $where ORDER BY datum_od ASC, id ASC";
+        // Tabuľka výlepov: najprv riadky s ručným poradím (číslo riadku zmenené používateľom),
+        // za nimi ostatné podľa dátumu. Kým nikto poradie nemenil, je to len podľa dátumu ako doteraz.
+        $order = ! empty( $args['rucne_poradie'] )
+            ? '(poradie = 0) ASC, poradie ASC, datum_od ASC, id ASC'
+            : 'datum_od ASC, id ASC';
+        $sql = "SELECT * FROM $t WHERE $where ORDER BY $order";
         if ( $params ) {
             $sql = $wpdb->prepare( $sql, $params );
         }
@@ -235,6 +243,24 @@ class KASS_Vylep_DB {
         }
         $wpdb->insert( $t, $fields );
         return $wpdb->insert_id;
+    }
+
+    /**
+     * Uloží ručné poradie riadkov: $ids v poradí, v akom sú v tabuľke (1, 2, 3, …).
+     */
+    public static function save_poradie( $ids ) {
+        global $wpdb;
+        $t   = self::t_vylep();
+        $ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $ids ) ) ) );
+        foreach ( array_chunk( $ids, 200, true ) as $chunk ) {
+            $case = '';
+            foreach ( $chunk as $idx => $id ) {
+                $case .= sprintf( ' WHEN %d THEN %d', $id, $idx + 1 );
+            }
+            $in = implode( ',', $chunk );
+            $wpdb->query( "UPDATE $t SET poradie = CASE id$case ELSE poradie END WHERE id IN ($in)" );
+        }
+        return count( $ids );
     }
 
     public static function delete_vylep( $id ) {
