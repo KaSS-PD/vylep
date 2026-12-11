@@ -243,8 +243,6 @@ class KASS_Vylep_Public {
                             <?php endfor; ?>
                         </select>
                     </form>
-                    <span class="kp-username"><?php echo esc_html( $user->display_name ); ?></span>
-                    <a href="<?php echo esc_url( $logout_url ); ?>" class="kp-logout">Odhlásiť</a>
                 </div>
             </div>
 
