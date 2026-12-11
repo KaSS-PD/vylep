@@ -290,6 +290,7 @@ html { color-scheme: dark; }
 .kp-th-org   { width: 140px; }
 .kp-th-akcia { width: 200px; }
 .kp-th-date  { width: 112px; }
+.kp-th-sep   { margin: 0 7px; }
 
 /* Krátky formát dátumu dd.mm */
 .kp-date-cell { min-width: 104px; text-align: center; white-space: nowrap; }
@@ -306,7 +307,7 @@ html { color-scheme: dark; }
     position: absolute; opacity: 0; pointer-events: none;
     width: 1px; height: 1px; top: 0; left: 0;
 }
-.kp-th-sm    { width: 52px; }
+.kp-th-sm    { width: 62px; }
 .kp-th-num2  { width: 72px; }
 .kp-th-note  { width: 100px; }
 .kp-th-act   { width: 76px; }
@@ -382,6 +383,12 @@ html { color-scheme: dark; }
 }
 input[type="date"].kp-inp { font-size: 11px; color-scheme: dark; }
 input[type="number"].kp-inp { text-align: center; }
+/* Týždne: číslo a za ním „T“ */
+.kp-tyz-cell { text-align: center; white-space: nowrap; }
+.kp-tyz-wrap { display: inline-flex; align-items: center; cursor: text; }
+.kp-tyz-cell input[type="number"].kp-inp { width: 2.4em; text-align: right; padding-right: 2px; }
+.kp-tyz-t { font-size: 12px; color: #e5e7eb; padding-right: 4px; }
+@supports (field-sizing: content) { .kp-tyz-cell input[type="number"].kp-inp { field-sizing: content; width: auto; min-width: 1.2ch; padding-left: 2px; } }
 /* Tlač, Iné, Poznámka — centrovanie */
 .kp-tlac, .kp-ine { text-align: center !important; }
 /* ===== FLATPICKR — úprava dark témy ===== */

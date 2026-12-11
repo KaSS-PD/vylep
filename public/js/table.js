@@ -116,8 +116,16 @@
             var $txt = $inp.siblings('.kp-date-txt');
             var isOd = $inp.hasClass('kp-od');
 
+            // Druhé kliknutie na ten istý dátum kalendár zavrie
+            // (flatpickr ho zatvára už pri mousedown mimo kalendára, preto si stav pamätáme tu)
+            var wasOpen = false;
+            $txt.on('mousedown touchstart', function () {
+                var f = $inp[0]._flatpickr;
+                wasOpen = !!(f && f.isOpen);
+            });
             $txt.on('click', function () {
                 var fp = $inp[0]._flatpickr;
+                if (wasOpen) { wasOpen = false; if (fp && fp.isOpen) { fp.close(); } return; }
                 if (!fp) {
                     fp = flatpickr($inp[0], {
                         dateFormat:  'Y-m-d',
@@ -127,7 +135,7 @@
                         positionElement: $inp.closest('td')[0],   // na stred stĺpca OD - DO
                         position:    'below center',
                         locale:      { firstDayOfWeek: 1 },
-                        disable:     isOd ? [ function(date) { return date.getDay() !== 2; } ] : [],
+                        disable:     [ function(date) { return date.getDay() !== 2; } ],   // OD aj DO len utorky
                         onChange: function(selectedDates, dateStr) {
                             if (!selectedDates.length) { return; }
                             $inp.val(dateStr);
@@ -548,7 +556,7 @@
             + '</div></td>'
             + '<td><input type="text" class="kp-inp kp-akcia" placeholder="Názov akcie"></td>'
             + '<td class="kp-date-cell"><span class="kp-date-part"><span class="kp-date-txt kp-od-txt"></span><input type="date" class="kp-date-real kp-od" name="datum_od" value=""></span><span class="kp-date-sep">-</span><span class="kp-date-part"><span class="kp-date-txt kp-do-txt"></span><input type="date" class="kp-date-real kp-do" name="datum_do" value=""></span></td>'
-            + '<td><input type="number" class="kp-inp kp-tyzdne" name="tyzdne" placeholder="T" min="1" max="20"></td>'
+            + '<td class="kp-tyz-cell"><label class="kp-tyz-wrap"><input type="number" class="kp-inp kp-tyzdne" name="tyzdne" min="1" max="20"><span class="kp-tyz-t">T</span></label></td>'
             + '<td><input type="number" class="kp-inp kp-kusy" name="kusy" placeholder="ks" min="0" max="999"></td>'
             + '<td class="kp-calc"><span class="kp-cena-val">—</span><input type="hidden" class="kp-cena" value="0"></td>'
             + '<td class="kp-calc kp-bold"><span class="kp-vylep-val">—</span></td>'

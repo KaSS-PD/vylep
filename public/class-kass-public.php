@@ -344,7 +344,7 @@ class KASS_Vylep_Public {
                 <th class="kp-th-fmt">Formát</th>
                 <th class="kp-th-org">Organizácia</th>
                 <th class="kp-th-akcia">Názov akcie</th>
-                <th class="kp-th-date">Od - Do</th>
+                <th class="kp-th-date">Od<span class="kp-th-sep">-</span>Do</th>
                 <th class="kp-th-sm">Týždne</th>
                 <th class="kp-th-kusy">Kusy</th>
                 <th class="kp-th-num2">Cenník</th>
@@ -615,7 +615,7 @@ class KASS_Vylep_Public {
   </td>
   <td><input type=\"text\" class=\"kp-inp kp-akcia\" name=\"nazov_akcie\" value=\"$akcia\" placeholder=\"Názov akcie\"></td>
   <td class=\"kp-date-cell\"><span class=\"kp-date-part\"><span class=\"kp-date-txt kp-od-txt\"></span><input type=\"date\" class=\"kp-date-real kp-od\" name=\"datum_od\" value=\"$datum_od\"></span><span class=\"kp-date-sep\">-</span><span class=\"kp-date-part\"><span class=\"kp-date-txt kp-do-txt\"></span><input type=\"date\" class=\"kp-date-real kp-do\" name=\"datum_do\" value=\"$datum_do\"></span></td>
-  <td><input type=\"number\" class=\"kp-inp kp-tyzdne\" name=\"tyzdne\" value=\"$tyzdne\" min=\"1\" max=\"20\"></td>
+  <td class=\"kp-tyz-cell\"><label class=\"kp-tyz-wrap\"><input type=\"number\" class=\"kp-inp kp-tyzdne\" name=\"tyzdne\" value=\"$tyzdne\" min=\"1\" max=\"20\"><span class=\"kp-tyz-t\">T</span></label></td>
   <td><input type=\"number\" class=\"kp-inp kp-kusy\" name=\"kusy\" value=\"" . ( $kusy > 0 ? $kusy : '' ) . "\" placeholder=\"ks\" min=\"0\" max=\"999\"></td>
   <td class=\"kp-calc\"><span class=\"kp-cena-val\">" . ( $cena > 0 ? number_format( $cena, 2, ',', ' ' ) . ' €' : '—' ) . "</span><input type=\"hidden\" class=\"kp-cena\" name=\"cennik_cena\" value=\"$cena\"></td>
   <td class=\"kp-calc kp-bold\"><span class=\"kp-vylep-val\">" . $f2( $vylep_s ) . "</span></td>
