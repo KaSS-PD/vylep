@@ -130,6 +130,8 @@ body.kp-scroll-lock {
 .kp-head-wrap {
     margin-top: 10px;
     overflow: hidden;
+    /* rovnaké miesto vpravo ako bočný posuvník tabuľky, aby nadpisy sedeli nad stĺpcami */
+    scrollbar-gutter: stable;
     border: 1px solid rgba(255,255,255,.08);
     border-bottom: none;
     border-radius: 10px 10px 0 0;
@@ -237,6 +239,7 @@ body.kp-scroll-lock {
 .kp-table-wrap {
     overflow-x: auto;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     /* Vyplní presne zvyšok obrazovky (flex) — scroluje sa len vnútro tabuľky,
        takže hlavička stĺpcov aj Spolu (sticky bottom) neodídu */
     flex: 1 1 auto;

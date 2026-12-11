@@ -983,7 +983,13 @@
         $(window).on('resize', syncHeadWidths);
         if (window.ResizeObserver) {
             var mainTable = document.getElementById('kp-table');
-            if (mainTable) { new ResizeObserver(syncHeadWidths).observe(mainTable); }
+            if (mainTable) {
+                // Sleduj aj jednotlivé stĺpce: keď sa dočítajú staršie riadky alebo sa zmení text,
+                // šírky stĺpcov sa posunú, hoci celá tabuľka ostane rovnako široká
+                var ro = new ResizeObserver(syncHeadWidths);
+                ro.observe(mainTable);
+                Array.prototype.forEach.call(mainTable.querySelectorAll('thead th'), function (th) { ro.observe(th); });
+            }
         }
         // Horizontálny scroll tabuľky posúva aj ukotvenú hlavičku
         var tblWrap  = document.querySelector('.kp-table-wrap');
