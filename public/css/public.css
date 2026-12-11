@@ -326,8 +326,7 @@ html { color-scheme: dark; }
     color: #e5e7eb;
     background: rgba(255,255,255,.06);
 }
-/* Pri prechode myšou sa nezvýrazní celý riadok, len jeho číslo zčervená */
-.kp-table tbody tr.kp-row:hover td.kp-num, .kp-table tbody tr.kp-row:hover td.kp-num .kp-num-edit { color: #c0392b; }
+/* Pri prechode myšou sa riadok nijako nezvýrazňuje */
 .kp-row-new td   { background: rgba(192,57,43,.1) !important; }
 .kp-row.kp-saving { opacity: .6; pointer-events: none; }
 
