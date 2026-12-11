@@ -148,7 +148,7 @@
                         allowInput:  false,
                         appendTo:    document.body,
                         positionElement: $txt[0],   // na stred kliknutého dátumu
-                        position:    'below center',
+                        position:    'auto center',     // dole, a keď sa nezmestí, nad dátum
                         locale:      FP_SK,
                         disable:     [ function(date) { return date.getDay() !== 2; } ],   // OD aj DO len utorky
                         onOpen:  function () { $txt.addClass('kp-open'); },    // rámček ostane, kým je kalendár otvorený
