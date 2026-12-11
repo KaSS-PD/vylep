@@ -142,7 +142,15 @@
             setDateDisplay($txt, $inp.val()); // počiatočné zobrazenie
         });
     }
+    // Prázdna hodnota „—“ je tenká a sivá (ako číslo riadku)
+    function markDash($els) {
+        $els.each(function () { $(this).toggleClass('kp-prazdne', $.trim(this.textContent) === '—'); });
+    }
     function recalcRow($tr) {
+        recalcRowVal($tr);
+        markDash($tr.find('.kp-calc span'));
+    }
+    function recalcRowVal($tr) {
         var fmt    = $tr.find('.kp-format').val();
         var tyzdne = parseInt($tr.find('.kp-tyzdne').val(), 10);
         var kusy   = parseInt($tr.find('.kp-kusy').val(), 10) || 0;
@@ -519,6 +527,7 @@
         $('#kp-sum-fak').text(fmt(sf));
         $('#kp-sum-zad').text(fmt(sz));
         $('#kp-sum-kar').text(fmt(sk));
+        markDash($('.kp-sum'));
     }
 
     /* ===== NOVÝ RIADOK ===== */
