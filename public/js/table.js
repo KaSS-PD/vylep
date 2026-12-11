@@ -569,6 +569,7 @@
         var pOpts = ['Zadarmo', 'Faktúra', 'Hotovosť', 'Karta'].map(function (p) { return '<option>' + p + '</option>'; }).join('');
         var fOpts = ['A4', 'A3', 'A2', 'A1'].map(function (f) { return '<option' + (f === 'A3' ? ' selected' : '') + '>' + f + '</option>'; }).join('');
         return '<tr data-id="0" data-org="" class="kp-row kp-row-new">'
+            + '<td class="kp-edge"></td>'
             + '<td class="kp-num"><span class="kp-num-edit" contenteditable="true">' + num + '</span>.</td>'
             + '<td>' + platbaDropHtml('Zadarmo') + '</td>'
             + '<td>' + fmtDropHtml('A3') + '</td>'
@@ -1052,12 +1053,23 @@
                 if (rh) { document.documentElement.style.setProperty('--kp-row-h', rh + 'px'); }
                 main.classList.add('kp-fixh');
             }
-            // Rovnaká medzera vľavo ako vpravo (tam je pás bočného posuvníka) – riadky a čiary nekončia pri okraji
+            // Prázdny prvý stĺpec (kp-edge) má šírku pásu bočného posuvníka vpravo – vľavo aj vpravo rovnaká medzera
             var tw = main.closest('.kp-table-wrap');
             if (tw) {
                 var tcs = getComputedStyle(tw);
                 var gut = tw.offsetWidth - tw.clientWidth - parseFloat(tcs.borderLeftWidth) - parseFloat(tcs.borderRightWidth);
-                document.documentElement.style.setProperty('--kp-gut', Math.max(0, gut) + 'px');
+                gut = Math.max(0, gut);
+                // tabuľka na 100 % šírky stĺpce pomerne natiahne – šírku prázdneho stĺpca o to zmenšíme
+                var edge = main.querySelector('thead th.kp-th-edge');
+                var rs = document.documentElement.style;
+                for (var k = 0; k < 3 && edge; k++) {
+                    var cur = parseFloat(rs.getPropertyValue('--kp-gut')) || gut;
+                    if (!gut) { cur = 0; }
+                    rs.setProperty('--kp-gut', cur + 'px');
+                    var act = edge.getBoundingClientRect().width;
+                    if (!gut || !act || Math.abs(act - gut) < 0.5) { break; }
+                    rs.setProperty('--kp-gut', (cur * gut / act) + 'px');
+                }
             }
             var src = main.querySelectorAll('thead th');
             var dst = head.querySelectorAll('thead th');
