@@ -477,14 +477,9 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
     -webkit-text-fill-color: #fff !important;
     color: #fff !important;
 }
-/* Políčka na písanie (Názov akcie, Kusy, Tlač, Iné, Týždne): rovnaký rámček ako Platba a Formát –
-   pri prechode myšou aj pri písaní, rovnaká výška (--kp-ctl-h z tlačidla Platba) */
-.kp-row td input.kp-inp:not(.kp-ac-input):not(.kp-tyzdne) {
-    height: var(--kp-ctl-h, 25px) !important; min-height: 0 !important;
-    padding-top: 0 !important; padding-bottom: 0 !important; margin: 0 !important;
-    box-sizing: border-box !important; line-height: normal !important; border-radius: 5px !important;
-    vertical-align: middle;
-}
+/* Políčka na písanie (Názov akcie, Týždne, Kusy, Tlač, Iné): rámček ako Platba pri prechode myšou aj pri písaní */
+.kp-row td input.kp-inp:not(.kp-ac-input):not(.kp-tyzdne),
+.kp-row td .kp-tyz-wrap { border-radius: 5px !important; }
 .kp-row td input.kp-inp:not(.kp-ac-input):not(.kp-tyzdne):hover,
 .kp-row td input.kp-inp:not(.kp-ac-input):not(.kp-tyzdne):focus,
 .kp-row td .kp-tyz-wrap:hover,
@@ -492,11 +487,19 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
     background: rgba(255,255,255,.06) !important;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.2) !important;
 }
-.kp-row td .kp-tyz-wrap { height: var(--kp-ctl-h, 25px); box-sizing: border-box; border-radius: 5px; padding: 0 3px; vertical-align: middle; }
-.kp-row td .kp-tyz-wrap:focus-within { display: flex; justify-content: center; align-items: center; }
-.kp-row td .kp-tyz-wrap input.kp-tyzdne {
+/* Výška rámčekov = výška Platby, výška riadkov ostáva ako predtým.
+   table.js pri načítaní odmeria pôvodnú výšku riadku (--kp-row-h) a tlačidla Platba (--kp-ctl-h) a pridá triedu kp-fixh. */
+#kp-table.kp-fixh tr.kp-row { height: var(--kp-row-h); }
+#kp-table.kp-fixh .kp-row td input.kp-inp:not(.kp-tyzdne) {
+    height: var(--kp-ctl-h) !important; min-height: 0 !important;
+    padding-top: 0 !important; padding-bottom: 0 !important; margin: 0 !important;
+    box-sizing: border-box !important; line-height: normal !important; vertical-align: middle;
+}
+#kp-table.kp-fixh .kp-row td .kp-tyz-wrap { height: var(--kp-ctl-h); box-sizing: border-box; padding: 0 3px; vertical-align: middle; }
+#kp-table.kp-fixh .kp-row td .kp-tyz-wrap:focus-within { display: flex; justify-content: center; align-items: center; }
+#kp-table.kp-fixh .kp-row td .kp-tyz-wrap input.kp-tyzdne {
     height: 100% !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important;
-    margin: 0 !important; box-sizing: border-box !important; line-height: normal !important; background: transparent !important;
+    margin: 0 !important; box-sizing: border-box !important; line-height: normal !important;
 }
 .kp-ac-drop {
     position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 200;
