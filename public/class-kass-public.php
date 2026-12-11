@@ -229,10 +229,9 @@ class KASS_Vylep_Public {
             <!-- Hlavička -->
             <div class="kp-header">
                 <div class="kp-header-left">
-                    <img class="kp-header-logo" src="<?php echo esc_url( KASS_VYLEP_URL . 'public/img/kass-logo.png?v=' . KASS_VYLEP_VERSION ); ?>" alt="KaSS" width="80" height="31">
+                    <img class="kp-header-logo" src="<?php echo esc_url( KASS_VYLEP_URL . 'public/img/kass-logo.png?v=' . KASS_VYLEP_VERSION ); ?>" alt="KaSS" width="57" height="22">
                     <div>
                         <div class="kp-header-title">Výlep plagátov</div>
-                        <div class="kp-header-sub">KaSS Prievidza</div>
                     </div>
                 </div>
                 <div class="kp-header-right">
