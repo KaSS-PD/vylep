@@ -606,20 +606,11 @@
         var t0Init = (window.performance && performance.now) ? performance.now() : 0;
         if (window.console) { console.info('[kass-vylep] stránka začala spracovanie v ' + Math.round(t0Init) + ' ms od otvorenia, prvé riadky pripravené'); }
 
-        // Tabuľka je skrytá, kým nie sú doplnené všetky riadky – stĺpce sa tak ukážu
-        // rovno v konečnej šírke a neposúvajú sa po krokoch (CSS ju aj tak ukáže najneskôr po 5 s)
-        function showTable() {
-            requestAnimationFrame(function () {
-                if (typeof window.kpSyncHead === 'function') { window.kpSyncHead(); }
-                $('#kp-app').removeClass('kp-nacitava');
-            });
-        }
-
-        // Staršie riadky (v <template>) sa doplnia po dávkach (tabuľka je zatiaľ skrytá)
+        // Staršie riadky (v <template>) sa doplnia po dávkach na pozadí, aby sa stránka dala používať hneď
         var rowsLoading = false;
         (function loadOlderRows() {
             var tpl = document.getElementById('kp-older-rows');
-            if (!tpl) { showTable(); return; }
+            if (!tpl) { return; }
             var pending = Array.prototype.slice.call(tpl.content.children);
             var total = pending.length + $tbody.find('.kp-row').length;
             var CHUNK = 45;
@@ -634,7 +625,6 @@
                 $('#kp-sum-row').removeClass('kp-sum-loading');
                 if ($('#kp-filter-org').val() || $('#kp-filter-mes').val() || $('#kp-filter-platba').val()) { applyFilter(); }
                 else { $('#kp-count').text($tbody.find('.kp-row').length + ' riadkov'); recalcTotals(); }
-                showTable();
             }
             function step() {
                 var chunk = pending.splice(Math.max(0, pending.length - CHUNK), CHUNK);
@@ -1036,7 +1026,6 @@
             }
         }
         syncHeadWidths();
-        window.kpSyncHead = syncHeadWidths;
         $(window).on('resize', syncHeadWidths);
         if (window.ResizeObserver) {
             var mainTable = document.getElementById('kp-table');
