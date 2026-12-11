@@ -628,9 +628,9 @@ class KASS_Vylep_Public {
   <td class=\"kp-calc\"><span class=\"kp-zad-val\">" . $f2( $zad ) . "</span></td>
   <td class=\"kp-calc\"><span class=\"kp-kar-val\">" . $f2( $kar ) . "</span></td>
   <td class=\"kp-actions\">
-    <button type=\"button\" class=\"kp-btn-save\" title=\"Uložiť\">💾</button>
-    <a href=\"" . esc_url( $fakt_url ) . "\" target=\"_blank\" class=\"kp-btn-fakt\" title=\"Podklad k faktúre\">📄</a>
-    <button type=\"button\" class=\"kp-btn-del\" title=\"Zmazať\">✕</button>
+    <button type=\"button\" class=\"kp-btn-save\" title=\"Uložiť\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z\"/><polyline points=\"17 21 17 13 7 13 7 21\"/><polyline points=\"7 3 7 8 15 8\"/></svg></button>
+    <a href=\"" . esc_url( $fakt_url ) . "\" target=\"_blank\" class=\"kp-btn-fakt\" title=\"Podklad k faktúre\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"6 9 6 2 18 2 18 9\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\"/></svg></a>
+    <button type=\"button\" class=\"kp-btn-del\" title=\"Zmazať\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"3 6 5 6 21 6\"/><path d=\"M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2\"/></svg></button>
   </td>
 </tr>";
         // Kompaktné HTML: bez odsadenia a zalomení medzi značkami (stovky riadkov = menší prenos a rýchlejšie parsovanie)
