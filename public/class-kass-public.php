@@ -274,6 +274,9 @@ class KASS_Vylep_Public {
                 </div>
                 <div class="kp-header-right">
                     <span id="kp-status" class="kp-status"></span>
+                    <button class="kp-btn-ico kp-btn-filter" id="kp-btn-filter" type="button" title="Filtre" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button>
+                    <button id="kp-btn-vylep-list" class="kp-btn-ico" type="button" onclick="kassVylepList()" title="Výlep" aria-label="Výlep"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><path d="M7 10v2M10 10v2M14 10v2M17 10v2"/><path d="M12 12v2"/><rect x="10.5" y="14" width="3" height="7" rx="1"/></svg></button>
+                    <button class="kp-btn-ico" onclick="window.print()" type="button" title="Tlačiť" aria-label="Tlačiť"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
                     <div style="display:inline-flex;align-items:center;gap:6px;">
                         <div class="kp-rok-wrap">
                             <div class="kp-platba-btn kp-rok-btn" role="button" tabindex="0" title="Vybrať rok"><?php echo (int) $rok; ?></div>
@@ -284,10 +287,6 @@ class KASS_Vylep_Public {
                             </div>
                         </div>
                     </div>
-                    <button class="kp-btn-ico kp-btn-filter" id="kp-btn-filter" type="button" title="Filtre" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button>
-                    <button id="kp-btn-vylep-list" class="kp-btn-ico" type="button" onclick="kassVylepList()" title="Výlep" aria-label="Výlep"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><path d="M7 10v2M10 10v2M14 10v2M17 10v2"/><path d="M12 12v2"/><rect x="10.5" y="14" width="3" height="7" rx="1"/></svg></button>
-                    <button class="kp-btn-ico" onclick="window.print()" type="button" title="Tlačiť" aria-label="Tlačiť"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
-                    <button class="kp-btn-add" id="kp-add-row" type="button">+ Pridať riadok</button>
                 </div>
             </div>
 
@@ -394,7 +393,8 @@ class KASS_Vylep_Public {
                     </tbody>
                     <tfoot>
                         <tr id="kp-sum-row">
-                            <td colspan="10" class="kp-sum-label">Spolu:</td>
+                            <td colspan="4" class="kp-sum-add"><button class="kp-btn-add" id="kp-add-row" type="button">+ Pridať riadok</button></td>
+                            <td colspan="6" class="kp-sum-label">Spolu:</td>
                             <td class="kp-sum" id="kp-sum-vylep">—</td>
                             <td class="kp-sum" id="kp-sum-tlac">—</td>
                             <td class="kp-sum" id="kp-sum-ine">—</td>

@@ -354,6 +354,8 @@ html { color-scheme: dark; }
 .kp-calc { text-align: center; font-size: 12px; color: #d1d5db; }
 .kp-table .kp-prazdne { color: rgba(255,255,255,.38) !important; font-weight: 300 !important; }
 .kp-bold { font-weight: 700; color: #fff !important; text-align: center; }
+.kp-table tfoot td.kp-sum-add { text-align: left; padding: 4px 8px; }
+.kp-sum-add .kp-btn-add { padding: 5px 14px; font-size: 12px; }
 .kp-sum-label { text-align: right; font-weight: 700; padding: 8px 8px; color: #fff; }
 
 /* Oddeľovač týždňov */
@@ -567,6 +569,7 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
     .kp-table tfoot td { background: #f3f4f6 !important; color: #000 !important; border-top: 2px solid #999 !important; }
     .kp-inp, .kp-sel { border: none; background: transparent; color: #000 !important; }
     .kp-ac-drop { display: none !important; }
+    .kp-sum-add .kp-btn-add { display: none !important; }
     @page { size: A3 landscape; margin: 8mm; }
 }
 
@@ -734,4 +737,4 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
 .kp-rok-drop { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-width: 0; max-height: calc(7 * 30px + 2px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; } /* naraz 7 rokov, ďalšie sa posúvajú kolieskom – bez viditeľnej lišty */
 .kp-rok-drop::-webkit-scrollbar { display: none; }
 .kp-rok-drop .kp-rok-opt { display: block; text-align: center; height: 30px; line-height: 29px; box-sizing: border-box; padding: 0 16px; font-size: 13px; text-decoration: none; color: #e5e7eb; }
-.kp-rok-drop .kp-rok-opt.kp-rok-akt { color: #fff; font-weight: 700; background: rgba(192,57,43,.25); }
+.kp-rok-drop .kp-rok-opt.kp-rok-akt { color: #fff; font-weight: 700; background: rgba(255,255,255,.1); }
