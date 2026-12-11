@@ -344,7 +344,7 @@ class KASS_Vylep_Public {
                 <th class="kp-th-fmt">Formát</th>
                 <th class="kp-th-org">Organizácia</th>
                 <th class="kp-th-akcia">Názov akcie</th>
-                <th class="kp-th-date">Od - Do</th>
+                <th class="kp-th-date">Od<span class="kp-th-sep">-</span>Do</th>
                 <th class="kp-th-sm">Týždne</th>
                 <th class="kp-th-kusy">Kusy</th>
                 <th class="kp-th-num2">Cenník</th>
