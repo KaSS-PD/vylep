@@ -248,6 +248,8 @@
 
     function acShowDrop($wrap, matches, query) {
         var $drop = $wrap.find('.kp-ac-drop');
+        // Naraz je otvorený najviac jeden zoznam – ostatné zavri
+        $('.kp-ac-drop').not($drop).hide();
         $drop.empty();
         matches.forEach(function (o) {
             var label = o.odberatel || o.nazov;
@@ -293,6 +295,11 @@
             var q = $(this).val().trim();
             var matches = q ? acFilter(q) : ORGS;
             acShowDrop($wrap, matches, q);
+        });
+
+        // Odchod z políčka klávesom Tab (fokus ide inam) zoznam zavrie
+        $wrap.on('focusout', function (e) {
+            if (e.relatedTarget && !$.contains($wrap[0], e.relatedTarget)) { acHide($wrap); }
         });
 
         $inp.on('keydown', function (e) {
