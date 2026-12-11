@@ -338,6 +338,7 @@ class KASS_Vylep_Public {
 
             <?php
             $thead_row = '<tr>
+                <th class="kp-th-edge"></th>
                 <th class="kp-th-num">Č.</th>
                 <th class="kp-th-platba">Platba</th>
                 <th class="kp-th-fmt">Formát</th>
@@ -391,6 +392,7 @@ class KASS_Vylep_Public {
                     </tbody>
                     <tfoot>
                         <tr id="kp-sum-row">
+                            <td class="kp-edge"></td>
                             <td colspan="4" class="kp-sum-add"><button class="kp-btn-add" id="kp-add-row" type="button">+ Pridať riadok</button></td>
                             <td colspan="6" class="kp-sum-label">Spolu:</td>
                             <td class="kp-sum" id="kp-sum-vylep">—</td>
@@ -589,6 +591,7 @@ class KASS_Vylep_Public {
         $mes_od = $datum_od ? (int) date('n', strtotime($datum_od)) : 0;
         $html = "
 <tr data-id=\"$id\" data-org=\"$org_nazov\" data-mes=\"$mes_od\" class=\"kp-row\">
+  <td class=\"kp-edge\"></td>
   <td class=\"kp-num\"><span class=\"kp-num-edit\" contenteditable=\"true\">$i</span>.</td>
   <td>
     <div class=\"kp-platba-wrap\">
