@@ -132,7 +132,7 @@
                         clickOpens:  false,
                         allowInput:  false,
                         appendTo:    document.body,
-                        positionElement: $inp.closest('td')[0],   // na stred stĺpca OD - DO
+                        positionElement: $txt[0],   // na stred kliknutého dátumu
                         position:    'below center',
                         locale:      { firstDayOfWeek: 1 },
                         disable:     [ function(date) { return date.getDay() !== 2; } ],   // OD aj DO len utorky
