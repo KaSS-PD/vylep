@@ -450,11 +450,11 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
     color: rgba(255,255,255,.3) !important;
     -webkit-text-fill-color: rgba(255,255,255,.3) !important;
 }
-/* Focus — zvýrazni okraj bunky */
+/* Focus — bez vnútorného rámčeka (riadok je zvýraznený, stačí kurzor) */
 .kp-row td input:focus,
 .kp-row td select:focus,
 .kp-row td textarea:focus {
-    background: rgba(255,255,255,.06) !important;
+    background: transparent !important;
     border-radius: 4px;
     -webkit-text-fill-color: #fff !important;
     color: #fff !important;
