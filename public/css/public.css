@@ -425,7 +425,7 @@ input[type="number"].kp-inp { text-align: center; }
 /* ===== TLAČ ===== */
 @media print {
     html, body { background: #fff !important; color: #000 !important; }
-    .kp-sticky-top, .kp-header, .kp-toolbar, .kp-tabs, .kp-actions, .kp-logout { display: none !important; }
+    .kp-sticky-top, .kp-header, .kp-toolbar, .kp-actions, .kp-logout { display: none !important; }
     .kp-fullwidth {
         position: static !important;
         display: block !important;
@@ -434,7 +434,6 @@ input[type="number"].kp-inp { text-align: center; }
         background: #fff !important;
     }
     .kp-app { display: block !important; }
-    .kp-plochy-view { display: none !important; }
     .kp-table-wrap { overflow: visible; display: block !important; height: auto !important; visibility: visible !important; box-shadow: none; border: none; border-radius: 0; }
     .kp-table { background: #fff !important; font-size: 8pt; }
     .kp-table thead th { background: #1a1a1a !important; color: #fff !important; font-size: 7.5pt; padding: 4px 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -594,124 +593,12 @@ input[type="number"].kp-inp { text-align: center; }
 .kp-fmt-opt:last-child { border-bottom: none; }
 .kp-fmt-opt:hover { background: rgba(255,255,255,.08); }
 
-/* ===== PLOCHY DROPDOWN (rovnaký štýl ako formát/platba) ===== */
+/* ===== Formát ===== */
 .kp-fmt-cell { display: flex; align-items: center; gap: 3px; }
 .kp-fmt-cell .kp-fmt-wrap { width: auto; flex: 1 1 auto; }
-.kp-orient-btn {
-    flex: 0 0 auto; width: 28px; height: 28px; padding: 0; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    background: transparent; border: none; border-radius: 6px;
-}
-.kp-orient-btn::before {
-    content: ''; display: block; box-sizing: border-box;
-    border: 2px solid #e5e7eb; border-radius: 2px; width: 12px; height: 18px;
-}
-.kp-orient-btn[data-val="s"]::before { width: 18px; height: 12px; }
-.kp-orient-btn:hover { background: rgba(255,255,255,.12); }
-.kp-kusy-wrap { display: flex; align-items: center; justify-content: center; }
-.kp-kusy-btn {
-    min-width: 44px; padding: 4px 10px; cursor: pointer;
-    font-size: 12px; font-weight: 400; color: #e5e7eb;
-    background: transparent; border: 1px solid transparent; border-radius: 6px;
-}
-.kp-kusy-btn:hover { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
-.kp-plochy-kusy-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.kp-plochy-kusy-row label { color: #e5e7eb; font-size: 13px; font-weight: 600; }
-.kp-plochy-kusy-row input {
-    width: 80px; padding: 6px 8px; font-size: 14px; text-align: center;
-    background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 6px;
-}
-.kp-plochy-count-warn { color: #fbbf24 !important; }
-.kp-plochy-count { color: rgba(255,255,255,.7); font-size: 12px; margin: 0 0 12px; }
 
-/* ===== PLOCHY — modal priradenia (vzor Tlač) ===== */
-.kp-plochy-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.kp-plochy-mode-btn {
-    background: rgba(255,255,255,.07); color: #e5e7eb; cursor: pointer;
-    border: 1px solid rgba(255,255,255,.18); border-radius: 7px;
-    padding: 7px 12px; font-size: 12px; font-weight: 600;
-}
-.kp-plochy-mode-btn:hover { background: rgba(255,255,255,.14); }
-.kp-plochy-mode-btn.active { background: #c0392b; border-color: #c0392b; color: #fff; }
-
-/* ===== ZÁLOŽKY Tabuľka / Plochy ===== */
-.kp-tabs { display: flex; gap: 4px; margin-right: 6px; }
-.kp-tab {
-    background: rgba(255,255,255,.06); color: rgba(255,255,255,.7); cursor: pointer;
-    border: 1px solid rgba(255,255,255,.12); border-radius: 8px;
-    padding: 7px 14px; font-size: 13px; font-weight: 600; white-space: nowrap;
-}
-.kp-tab:hover { background: rgba(255,255,255,.12); color: #fff; }
-.kp-tab.active { background: #c0392b; border-color: #c0392b; color: #fff; }
-/* V záložke Plochy sa skryjú ovládače tabuľky (pridať riadok, filtre) */
-.kp-app.kp-view-plochy .kp-btn-add,
-.kp-app.kp-view-plochy .kp-filter-wrap { display: none; }
-
-/* ===== ZÁLOŽKA PLOCHY ===== */
+/* ===== Telo stránky (tabuľka) ===== */
 .kp-body { flex: 1 1 auto; min-height: 0; position: relative; display: flex; flex-direction: column; }
-.kp-plochy-view {
-    display: none;
-    position: absolute; inset: 0; z-index: 3; background: #121212 !important;
-    flex: 1 1 auto; min-height: 0;
-    overflow-y: auto;
-    border-radius: 10px;
-    box-shadow: 0 4px 20px rgba(0,0,0,.4);
-    border: 1px solid rgba(255,255,255,.08);
-    background: rgba(15,15,15,.85);
-    padding: 16px;
-}
-/* !important + vyššia špecificita: prebije aj starú CSS poistku v téme (.kp-table-wrap { display:flex !important }) */
-.kp-app.kp-view-plochy .kp-head-wrap { display: none !important; }
-/* Tabuľka sa vôbec neskrýva — schéma plôch (nepriehľadná) sa položí cez ňu. Prepnutie je tak len
-   prekreslenie: skrytie/zmena viditeľnosti by prinútilo prehliadač prepočítať štýly stoviek riadkov. */
-.kp-app.kp-view-plochy .kp-plochy-view { display: block !important; }
-
-.kp-plochy-selector { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
-.kp-plochy-sel-btn {
-    width: 34px; height: 34px; border-radius: 6px; cursor: pointer;
-    background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.12);
-    color: #e5e7eb; font-size: 12px; font-weight: 700;
-}
-.kp-plochy-sel-btn:hover { background: rgba(255,255,255,.12); }
-.kp-plochy-sel-btn.kp-plochy-tag-t20 { border-color: #4ade80; }
-.kp-plochy-sel-btn.kp-plochy-tag-t15 { border-color: #60a5fa; }
-.kp-plochy-sel-btn.kp-plochy-tag-t10 { border-color: #f59e0b; }
-.kp-plochy-sel-btn.active { background: #c0392b; border-color: #c0392b; color: #fff; }
-
-.kp-plochy-rect-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 10px; }
-.kp-plochy-no-sloty { color: rgba(255,255,255,.5); font-style: italic; font-size: 13px; max-width: 420px; }
-.kp-plochy-sum { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-.kp-plochy-sum-item {
-    font-size: 12px; font-weight: 700; color: #e5e7eb;
-    background: rgba(255,255,255,.08); border-radius: 6px; padding: 4px 10px;
-}
-.kp-plochy-sum-item.kp-plochy-over { color: #fff; background: rgba(220,38,38,.55); }
-
-.kp-plochy-board { margin-top: 6px; }
-.kp-plochy-svg { display: block; background: rgba(255,255,255,.03); border: 1.5px solid rgba(255,255,255,.35); }
-.kp-pl-cell { stroke: rgba(255,255,255,.55); stroke-width: .8; }
-.kp-pl-free { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.25); stroke-dasharray: 3 2; }
-.kp-pl-A1v, .kp-pl-A1s { fill: rgba(96,165,250,.45); }
-.kp-pl-A2v, .kp-pl-A2s { fill: rgba(74,222,128,.40); }
-.kp-pl-A3v, .kp-pl-A3s { fill: rgba(245,158,11,.45); }
-.kp-pl-txt {
-    width: 100%; height: 100%; box-sizing: border-box; padding: 2px;
-    display: flex; align-items: center; justify-content: center;
-    text-align: center; color: #fff; font-weight: 600; line-height: 1.2;
-    overflow: hidden; word-break: break-word;
-}
-.kp-pl-txt-in { max-width: 100%; overflow: hidden; }
-.kp-pl-org, .kp-pl-akcia { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
-.kp-pl-org { font-weight: 800; }
-.kp-pl-akcia { font-weight: 500; opacity: .92; margin-top: 1px; }
-
-/* ===== PLOCHY — výber konkrétnych plôch (modal) ===== */
-.kp-plochy-picker-grid {
-    padding: 10px 12px; overflow-y: auto; max-height: 300px; margin-bottom: 12px;
-    background: rgba(255,255,255,.04); border-radius: 8px;
-    column-count: 2; column-gap: 16px;
-}
-.kp-plochy-picker-item { color: #e5e7eb; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 3px 0; break-inside: avoid; }
 
 .kp-btn-vylep-list {
     background: rgba(255,255,255,.1) !important; border: 1px solid rgba(255,255,255,.2) !important;

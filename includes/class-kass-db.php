@@ -211,13 +211,6 @@ class KASS_Vylep_DB {
         $cena = (float) str_replace( ',', '.', $data['cennik_cena'] );
         $vylep_suma = round( $cena * $kusy, 2 );
 
-        $sposob = $data['plochy_sposob'] ?? 'vsetky';
-        if ( ! in_array( $sposob, array( 'vsetky', 'top10', 'top15', 'top20', 'vyber' ), true ) ) {
-            $sposob = 'vsetky';
-        }
-        $vyber = preg_replace( '/[^0-9,]/', '', (string) ( $data['plochy_vyber'] ?? '' ) );
-        $orientacia = ( ( $data['orientacia'] ?? 'v' ) === 's' ) ? 's' : 'v';
-
         $fields = array(
             'organizacia_id'    => ! empty( $data['organizacia_id'] ) ? (int) $data['organizacia_id'] : null,
             'organizacia_nazov' => sanitize_text_field( $data['organizacia_nazov'] ),
@@ -235,10 +228,20 @@ class KASS_Vylep_DB {
             'tlac_bez_dph'      => (float) str_replace( ',', '.', $data['tlac_bez_dph'] ?? 0 ),
             'ine'               => (float) str_replace( ',', '.', $data['ine'] ),
             'poznamka'          => sanitize_textarea_field( $data['poznamka'] ),
-            'plochy_sposob'     => $sposob,
-            'plochy_vyber'      => $vyber,
-            'orientacia'        => $orientacia,
         );
+
+        // Plochy a orientácia plagátu sa už nezadávajú (od 1.9.0) — uložené hodnoty ostávajú v databáze;
+        // zapíšu sa len vtedy, keby ich niekto výslovne poslal.
+        if ( array_key_exists( 'plochy_sposob', $data ) ) {
+            $sposob = in_array( $data['plochy_sposob'], array( 'vsetky', 'top10', 'top15', 'top20', 'vyber' ), true ) ? $data['plochy_sposob'] : 'vsetky';
+            $fields['plochy_sposob'] = $sposob;
+        }
+        if ( array_key_exists( 'plochy_vyber', $data ) ) {
+            $fields['plochy_vyber'] = preg_replace( '/[^0-9,]/', '', (string) $data['plochy_vyber'] );
+        }
+        if ( array_key_exists( 'orientacia', $data ) ) {
+            $fields['orientacia'] = ( $data['orientacia'] === 's' ) ? 's' : 'v';
+        }
 
         // Riadky tlače sa menia len vtedy, keď ich formulár poslal (uloženie z administrácie ich nemaže)
         if ( array_key_exists( 'tlac_riadky', $data ) ) {

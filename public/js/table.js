@@ -52,34 +52,6 @@
             + '<input type="hidden" class="kp-format" name="format" value="' + selected + '">'
             + '<div class="kp-fmt-drop"></div>'
             + '</div>'
-            + '<button type="button" class="kp-orient-btn" data-val="v" title="Na výšku — klik pre zmenu"></button>'
-            + '<input type="hidden" class="kp-orient" name="orientacia" value="v">'
-            + '</div>';
-    }
-
-    var PLOCHY_POPIS = { vsetky: 'Všetky plochy', top10: 'TOP 10', top15: 'TOP 15', top20: 'TOP 20', vyber: 'Vybrané plochy' };
-    function plochyCount(sposob, vyberCsv) {
-        var all = KP.plochy || [];
-        if (sposob === 'vsetky') { return all.length; }
-        if (sposob === 'vyber')  { return (vyberCsv || '').split(',').filter(function (x) { return x; }).length; }
-        return all.filter(function (p) { return p[sposob]; }).length;
-    }
-    // Tlačidlo s počtom kusov: zelený okraj = počet kusov sedí s počtom plôch, oranžový = nesedí
-    function plochyState($tr) {
-        var sposob = $tr.find('.kp-plochy-sposob').val() || 'vsetky';
-        var csv    = $tr.find('.kp-plochy-vyber').val() || '';
-        var n      = plochyCount(sposob, csv);
-        var kusy   = parseInt($tr.find('.kp-kusy').val(), 10) || 0;
-        var ok     = n > 0 && n === kusy;
-        var txt    = 'Kusy: ' + kusy + ' · ' + (PLOCHY_POPIS[sposob] || sposob) + ': ' + n + ' plôch';
-        if (!ok) { txt += ' — nesedia, klikni a prideľ plochy'; }
-        $tr.find('.kp-kusy-btn').text(kusy > 0 ? kusy : '—')
-           .toggleClass('kp-plochy-ok', ok).toggleClass('kp-plochy-warn', !ok).attr('title', txt);
-    }
-    function plochyCellHtml(sposob, vyberCsv) {
-        return '<div class="kp-plochy-wrap">'
-            + '<input type="hidden" class="kp-plochy-sposob" name="plochy_sposob" value="' + (sposob || 'vsetky') + '">'
-            + '<input type="hidden" class="kp-plochy-vyber" name="plochy_vyber" value="' + (vyberCsv || '') + '">'
             + '</div>';
     }
 
@@ -366,9 +338,6 @@
             action: 'kass_pub_save_vylep', nonce: KP.nonce, id: id,
             platba:            $tr.find('.kp-platba-hidden').val() || 'Zadarmo',
             format:            $tr.find('.kp-format').val(),
-            orientacia:        $tr.find('.kp-orient').val() || 'v',
-            plochy_sposob:     $tr.find('.kp-plochy-sposob').val() || 'vsetky',
-            plochy_vyber:      $tr.find('.kp-plochy-vyber').val() || '',
             organizacia_id:    orgId,
             organizacia_nazov: orgNazov,
             nazov_akcie:       $tr.find('.kp-akcia').val(),
@@ -398,7 +367,6 @@
                 // Nový riadok dostane svoje miesto aj v uloženom poradí (ak sa poradie už ručne menilo)
                 if (wasNew && orderUsed) { saveOrder(); }
                 recalcTotals();
-                refreshObsadenostIfOpen();
             } else {
                 status('Chyba pri ukladaní.', false);
             }
@@ -417,7 +385,6 @@
             if (res.success) {
                 $tr.fadeOut(150, function () { $(this).remove(); renumber(); recalcTotals(); });
                 status('Zmazané.', true);
-                refreshObsadenostIfOpen();
             }
         });
     }
@@ -571,7 +538,7 @@
             + '<td class="kp-date-cell"><span class="kp-date-txt kp-od-txt"></span><input type="date" class="kp-date-real kp-od" name="datum_od" value=""></td>'
             + '<td class="kp-date-cell"><span class="kp-date-txt kp-do-txt"></span><input type="date" class="kp-date-real kp-do" name="datum_do" value=""></td>'
             + '<td><input type="number" class="kp-inp kp-tyzdne" name="tyzdne" placeholder="T" min="1" max="20"></td>'
-            + '<td><div class="kp-kusy-wrap"><button type="button" class="kp-kusy-btn" title="Kusy a plochy">—</button><input type="hidden" class="kp-kusy" name="kusy" value="">' + plochyCellHtml('vsetky', '') + '</div></td>'
+            + '<td><input type="number" class="kp-inp kp-kusy" name="kusy" placeholder="ks" min="0" max="999"></td>'
             + '<td class="kp-calc"><span class="kp-cena-val">—</span><input type="hidden" class="kp-cena" value="0"></td>'
             + '<td class="kp-calc kp-bold"><span class="kp-vylep-val">—</span></td>'
             + '<td><input type="text" class="kp-inp kp-tlac" placeholder="0"><input type="hidden" class="kp-tlac-bez" value="0"><input type="hidden" class="kp-tlac-riadky" value=""></td>'
@@ -585,221 +552,6 @@
             +   '<a href="#" class="kp-btn-fakt" title="Podklad k faktúre">📄</a>'
             +   '<button type="button" class="kp-btn-del" title="Zmazať">✕</button>'
             + '</td></tr>';
-    }
-
-    /* ===== PLOCHY (vizualizácia obsadenosti) ===== */
-    var plochyTabOpen    = false;
-    var plochyObsadenost = null; // [plocha_id => {A4,A3,A2,A1}]
-    var plochySelectedId = null;
-
-    function fetchObsadenost(cb) {
-        $.post(KP.ajax, { action: 'kass_pub_get_obsadenost', nonce: KP.nonce }, function (res) {
-            if (res.success) { plochyObsadenost = res.data; }
-            if (cb) { cb(); }
-        });
-    }
-
-    function refreshObsadenostIfOpen() {
-        if (!plochyTabOpen) { return; }
-        fetchObsadenost(function () { renderPlochyDetail(plochySelectedId); });
-    }
-
-    function renderPlochySelector() {
-        var $sel = $('#kp-plochy-selector').empty();
-        if (plochySelectedId === null && KP.plochy && KP.plochy.length) { plochySelectedId = KP.plochy[0].id; }
-        (KP.plochy || []).forEach(function (p) {
-            var tagy = [];
-            if (p.top10) { tagy.push('t10'); }
-            if (p.top15) { tagy.push('t15'); }
-            if (p.top20) { tagy.push('t20'); }
-            var $btn = $('<button type="button" class="kp-plochy-sel-btn"></button>')
-                .text(p.cislo)
-                .attr('title', p.nazov || ('Plocha ' + p.cislo))
-                .attr('data-id', p.id)
-                .addClass(tagy.map(function (t) { return 'kp-plochy-tag-' + t; }).join(' '));
-            $sel.append($btn);
-        });
-        updateSelectorActive();
-    }
-
-    function updateSelectorActive() {
-        $('#kp-plochy-selector .kp-plochy-sel-btn').removeClass('active').each(function () {
-            if (parseInt($(this).attr('data-id'), 10) === plochySelectedId) { $(this).addClass('active'); }
-        });
-    }
-
-    /* --- Geometria plochy (jednotky = pomer strán papiera) ---
-       Horný rad: modul 100 × 141,4 (A1 na výšku). Spodný rad: modul 70,7 × 100 (A2 na výšku). */
-    var PL = { UW: 100, UH: 141.42, VW: 70.71, VH: 100 };
-    var PLOCHY_NAZVY = {
-        A1v: 'A1 výška', A2s: 'A2 šírka', A3v: 'A3 výška',
-        A2v: 'A2 výška', A3s: 'A3 šírka', A1s: 'A1 šírka', A4: 'A4'
-    };
-
-    function plochyLayoutTop(n, c) {
-        var full = Math.floor(n), half = (n - full) >= 0.5 ? 1 : 0;
-        var cells = [], over = { A1v: 0, A2s: 0, A3v: 0 };
-        var a1 = Math.min(c.A1v || 0, full);
-        over.A1v = (c.A1v || 0) - a1;
-        for (var i = 0; i < a1; i++) { cells.push({ k: 'A1v', x: i * PL.UW, y: 0, w: PL.UW, h: PL.UH }); }
-        var restCols = full - a1;
-        var shelfH = PL.UH / 2;
-        var a2 = Math.min(c.A2s || 0, restCols * 2);
-        over.A2s = (c.A2s || 0) - a2;
-        var a3 = c.A3v || 0;
-        // A3 na výšku: najprv polovičný modul (1 na poličku), potom voľné poličky v plných moduloch (2 na poličku)
-        var a3half = Math.min(a3, half * 2); a3 -= a3half;
-        var freeShelves = restCols * 2 - a2;
-        var a3full = Math.min(a3, freeShelves * 2); a3 -= a3full;
-        over.A3v = a3;
-        var x0 = a1 * PL.UW;
-        for (var s = 0; s < restCols * 2; s++) {
-            var x = x0 + Math.floor(s / 2) * PL.UW, y = (s % 2) * shelfH;
-            if (s < a2) { cells.push({ k: 'A2s', x: x, y: y, w: PL.UW, h: shelfH }); continue; }
-            var left = a3full - (s - a2) * 2;
-            var cnt = Math.max(0, Math.min(2, left));
-            for (var j = 0; j < 2; j++) {
-                cells.push({ k: j < cnt ? 'A3v' : 'free', x: x + j * PL.UW / 2, y: y, w: PL.UW / 2, h: shelfH });
-            }
-        }
-        var hx = (a1 + restCols) * PL.UW;
-        for (var h = 0; h < half * 2; h++) {
-            cells.push({ k: h < a3half ? 'A3v' : 'free', x: hx, y: h * shelfH, w: PL.UW / 2, h: shelfH });
-        }
-        var used = (c.A1v || 0) - over.A1v + ((c.A2s || 0) - over.A2s) * 0.5 + ((c.A3v || 0) - over.A3v) * 0.25;
-        return { cells: cells, over: over, width: n * PL.UW, used: used, cap: n };
-    }
-
-    function plochyLayoutBottom(m, c) {
-        var cells = [], over = { A2v: 0, A1s: 0, A3s: 0 };
-        var a2 = Math.min(c.A2v || 0, m); over.A2v = (c.A2v || 0) - a2;
-        var rest = m - a2;
-        var a1 = Math.min(c.A1s || 0, Math.floor(rest / 2)); over.A1s = (c.A1s || 0) - a1;
-        rest -= a1 * 2;
-        var a3 = Math.min(c.A3s || 0, rest * 2); over.A3s = (c.A3s || 0) - a3;
-        var x = 0, i;
-        for (i = 0; i < a2; i++, x += PL.VW) { cells.push({ k: 'A2v', x: x, y: 0, w: PL.VW, h: PL.VH }); }
-        for (i = 0; i < a1; i++, x += 2 * PL.VW) { cells.push({ k: 'A1s', x: x, y: 0, w: 2 * PL.VW, h: PL.VH }); }
-        for (i = 0; i < rest; i++, x += PL.VW) {
-            var left = a3 - i * 2, cnt = Math.max(0, Math.min(2, left));
-            for (var j = 0; j < 2; j++) {
-                cells.push({ k: j < cnt ? 'A3s' : 'free', x: x, y: j * PL.VH / 2, w: PL.VW, h: PL.VH / 2 });
-            }
-        }
-        var used = a2 + a1 * 2 + Math.ceil(a3 / 2);
-        return { cells: cells, over: over, width: m * PL.VW, used: used, cap: m };
-    }
-
-    function plochySvg(top, bot, items) {
-        var W = Math.max(top.width, bot.width, 1), H = PL.UH + PL.VH;
-        var ns = 'http://www.w3.org/2000/svg', xh = 'http://www.w3.org/1999/xhtml';
-        var svg = document.createElementNS(ns, 'svg');
-        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-        svg.setAttribute('class', 'kp-plochy-svg');
-        svg.style.width = 'min(100%, ' + Math.round(W * 1.7) + 'px)';
-        var pocitadlo = {};
-        function add(cells, dy) {
-            cells.forEach(function (c) {
-                var r = document.createElementNS(ns, 'rect');
-                r.setAttribute('x', c.x); r.setAttribute('y', c.y + dy);
-                r.setAttribute('width', c.w); r.setAttribute('height', c.h);
-                r.setAttribute('class', 'kp-pl-cell kp-pl-' + c.k);
-                svg.appendChild(r);
-                if (c.k === 'free') { return; }
-                var i = pocitadlo[c.k] = (pocitadlo[c.k] || 0);
-                pocitadlo[c.k]++;
-                var it = (items[c.k] || [])[i] || {};
-                var text = (it.o ? it.o : '') + (it.a ? ': ' + it.a : '');
-                var fs = c.w >= 99 ? 8 : (c.w >= 70 ? 7 : 5.6);
-                var lines = Math.max(1, Math.floor((c.h - 4) / (fs * 1.2)));
-                var fo = document.createElementNS(ns, 'foreignObject');
-                fo.setAttribute('x', c.x); fo.setAttribute('y', c.y + dy);
-                fo.setAttribute('width', c.w); fo.setAttribute('height', c.h);
-                var d = document.createElementNS(xh, 'div');
-                d.setAttribute('class', 'kp-pl-txt');
-                d.setAttribute('title', PLOCHY_NAZVY[c.k] + ' — ' + text);
-                d.style.fontSize = fs + 'px';
-                var orgLines = lines >= 5 ? 2 : 1;
-                var inner = document.createElementNS(xh, 'div');
-                inner.setAttribute('class', 'kp-pl-txt-in');
-                var oEl = document.createElementNS(xh, 'div');
-                oEl.setAttribute('class', 'kp-pl-org');
-                oEl.style.webkitLineClamp = orgLines;
-                oEl.textContent = it.o || PLOCHY_NAZVY[c.k];
-                inner.appendChild(oEl);
-                if (it.a) {
-                    var aEl = document.createElementNS(xh, 'div');
-                    aEl.setAttribute('class', 'kp-pl-akcia');
-                    aEl.style.webkitLineClamp = Math.max(1, lines - orgLines);
-                    aEl.textContent = it.a;
-                    inner.appendChild(aEl);
-                }
-                d.appendChild(inner);
-                fo.appendChild(d);
-                svg.appendChild(fo);
-            });
-        }
-        add(top.cells, 0);
-        add(bot.cells, PL.UH);
-        return svg;
-    }
-
-    function fmtNum(n) { return (Math.round(n * 100) / 100).toString().replace('.', ','); }
-
-    function renderPlochyDetail(plochaId) {
-        var p = (KP.plochy || []).filter(function (x) { return x.id === plochaId; })[0];
-        var $detail = $('#kp-plochy-detail').empty();
-        if (!p) { return; }
-
-        var items = (plochyObsadenost && plochyObsadenost[plochaId]) || {};
-        var c = {};
-        ['A1v', 'A2s', 'A3v', 'A2v', 'A3s', 'A1s', 'A4'].forEach(function (k) { c[k] = (items[k] || []).length; });
-
-        $detail.append($('<div class="kp-plochy-rect-title"></div>').text(p.cislo + '. ' + (p.nazov || '')));
-
-        if (!p.topUnits && !p.bottomUnits) {
-            $detail.append($('<div class="kp-plochy-no-sloty"></div>').text('Táto plocha ešte nemá nastavené rozloženie — nastavte ho v Administrácia → Plochy.'));
-            return;
-        }
-
-        var top = plochyLayoutTop(p.topUnits || 0, c);
-        var bot = plochyLayoutBottom(p.bottomUnits || 0, c);
-
-        // Súhrn: využitie radov + počty podľa formátu/orientácie
-        var $sum = $('<div class="kp-plochy-sum"></div>');
-        $sum.append($('<span class="kp-plochy-sum-item"></span>').text('Horný rad: ' + fmtNum(top.used) + ' / ' + fmtNum(top.cap) + ' modulov'));
-        $sum.append($('<span class="kp-plochy-sum-item"></span>').text('Spodný rad: ' + fmtNum(bot.used) + ' / ' + fmtNum(bot.cap) + ' modulov'));
-        $detail.append($sum);
-
-        var $cnt = $('<div class="kp-plochy-sum"></div>');
-        ['A1v', 'A2s', 'A3v', 'A2v', 'A3s', 'A1s', 'A4'].forEach(function (k) {
-            if (!c[k]) { return; }
-            var pretecene = (top.over[k] || 0) + (bot.over[k] || 0);
-            var $b = $('<span class="kp-plochy-sum-item"></span>').text(PLOCHY_NAZVY[k] + ': ' + c[k] + (k === 'A4' ? ' (mimo schémy)' : ''));
-            if (pretecene) { $b.addClass('kp-plochy-over').text(PLOCHY_NAZVY[k] + ': ' + c[k] + ' — nezmestí sa ' + pretecene); }
-            $cnt.append($b);
-        });
-        if ($cnt.children().length) { $detail.append($cnt); }
-
-        $detail.append($('<div class="kp-plochy-board"></div>').append(plochySvg(top, bot, items)));
-    }
-
-    function setActiveTab(name) {
-        $('#kp-tabs .kp-tab').removeClass('active').filter('[data-tab="' + name + '"]').addClass('active');
-    }
-    function openPlochyTab() {
-        if (plochyTabOpen) { return; }
-        plochyTabOpen = true;
-        setActiveTab('plochy');
-        $('#kp-app').addClass('kp-view-plochy');
-        if (!$('#kp-plochy-selector').children().length) { renderPlochySelector(); }
-        fetchObsadenost(function () { renderPlochyDetail(plochySelectedId); });
-    }
-    function closePlochyTab() {
-        plochyTabOpen = false;
-        setActiveTab('tabulka');
-        $('#kp-app').removeClass('kp-view-plochy');
-
     }
 
     /* ===== INIT ===== */
@@ -844,7 +596,7 @@
                 var frag = document.createDocumentFragment();
                 chunk.forEach(function (tr) { frag.appendChild(tr); });
                 tbody0.insertBefore(frag, tbody0.firstChild);
-                chunk.forEach(function (tr) { var $r = $(tr); initRow($r); plochyState($r); });
+                chunk.forEach(function (tr) { initRow($(tr)); });
                 $('#kp-count').text(total + ' riadkov');
                 if (pending.length) { setTimeout(step, 25); } else { finish(); }
             }
@@ -864,10 +616,12 @@
             initAC($tr.find('.kp-ac-wrap'));
             initDateShort($tr);
             recalcRow($tr);
-            plochyState($tr);
             $tr.find('.kp-akcia').focus();
             $tr[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
+
+        // Kusy sa píšu priamo v riadku — sumy sa prepočítajú hneď pri písaní
+        $tbody.on('input', '.kp-kusy', function () { recalcRow($(this).closest('tr')); recalcTotals(); });
 
         // Zmeny v riadku
         $tbody.on('change', '.kp-format, .kp-kusy, .kp-tlac, .kp-ine', function () {
@@ -924,20 +678,6 @@
         });
         $(document).on('click', function () { $('.kp-fmt-drop').removeClass('open'); });
 
-        $tbody.on('input change', '.kp-kusy', function () { plochyState($(this).closest('tr')); });
-        $tbody.find('.kp-row').each(function () { plochyState($(this)); });
-
-        // Orientácia plagátu (na výšku / na šírku)
-        $tbody.on('click', '.kp-orient-btn', function (e) {
-            e.stopPropagation();
-            var $b = $(this);
-            var sirka = $b.attr('data-val') === 'v';
-            $b.attr('data-val', sirka ? 's' : 'v')
-              .attr('title', (sirka ? 'Na šírku' : 'Na výšku') + ' — klik pre zmenu');
-            $b.siblings('.kp-orient').val(sirka ? 's' : 'v');
-            scheduleSave($b.closest('tr'));
-        });
-
         // Platba dropdown — otvoriť/zatvoriť
         $tbody.on('click', '.kp-platba-btn', function (e) {
             e.stopPropagation();
@@ -963,92 +703,6 @@
         });
         // Zatvoriť kliknutím mimo
         $(document).on('click', function () { $('.kp-platba-drop').removeClass('open'); });
-
-        // Kusy + plochy — modal (rovnaký vzor ako Tlač)
-        var $plochyRow   = null;
-        var $plochyModal = $('#kp-plochy-modal');
-        var plochyMode   = 'vsetky';
-        var $kusyInp     = $('#kp-plochy-kusy');
-
-        function plochyUpdateCount() {
-            var n    = plochyMode === 'vyber' ? $('#kp-plochy-picker-grid input:checked').length : plochyCount(plochyMode, '');
-            var kusy = parseInt($kusyInp.val(), 10) || 0;
-            var ok   = n > 0 && n === kusy;
-            $('#kp-plochy-count').toggleClass('kp-plochy-count-warn', !ok)
-                .text('Vybrané plochy: ' + n + ' · Kusy: ' + kusy + (ok ? ' ✓' : ' — počet kusov a plôch sa nezhoduje'));
-        }
-        function plochySetMode(mode) {
-            plochyMode = mode;
-            $('#kp-plochy-modes .kp-plochy-mode-btn').removeClass('active').filter('[data-val="' + mode + '"]').addClass('active');
-            $('#kp-plochy-picker-grid').toggle(mode === 'vyber');
-            plochyUpdateCount();
-        }
-        function plochyOpen($tr) {
-            $plochyRow = $tr;
-            var mode  = $tr.find('.kp-plochy-sposob').val() || 'vsetky';
-            var vybrane = ($tr.find('.kp-plochy-vyber').val() || '').split(',').filter(function (s) { return s; });
-            var $grid = $('#kp-plochy-picker-grid').empty();
-            (KP.plochy || []).forEach(function (p) {
-                var $lbl = $('<label class="kp-plochy-picker-item"></label>');
-                $('<input type="checkbox">').val(p.id).prop('checked', vybrane.indexOf(String(p.id)) !== -1).appendTo($lbl);
-                $lbl.append(' ' + p.cislo + '. ' + (p.nazov || ''));
-                $grid.append($lbl);
-            });
-            $kusyInp.val($tr.find('.kp-kusy').val() || '');
-            plochySetMode(mode);
-            $plochyModal.addClass('open');
-            setTimeout(function () { $kusyInp.trigger('focus').trigger('select'); }, 30);
-        }
-        function plochyClose() { $plochyModal.removeClass('open'); $plochyRow = null; }
-
-        // Zadanie počtu kusov: 26 = všetky plochy; 10/15/20 = zodpovedajúce TOP; inak ručný výber
-        $kusyInp.on('input', function () {
-            var n = parseInt($(this).val(), 10) || 0;
-            var all = (KP.plochy || []).length;
-            if (n > 0 && n === all) { plochySetMode('vsetky'); return; }
-            if (plochyMode !== 'vyber') {
-                var top = 'top' + n;
-                if ((n === 10 || n === 15 || n === 20) && plochyCount(top, '') === n) { plochySetMode(top); return; }
-                if (n > 0) { plochySetMode('vyber'); return; }
-            }
-            plochyUpdateCount();
-        });
-        // Voľba hotového režimu nastaví kusy podľa počtu plôch
-        $('#kp-plochy-modes').on('click', '.kp-plochy-mode-btn', function () {
-            var mode = $(this).attr('data-val');
-            plochySetMode(mode);
-            if (mode !== 'vyber') {
-                var n = plochyCount(mode, '');
-                if (n > 0) { $kusyInp.val(n); plochyUpdateCount(); }
-            }
-        });
-        // Ručný výber plôch nastaví kusy podľa počtu zaškrtnutých
-        $('#kp-plochy-picker-grid').on('change', 'input', function () {
-            $kusyInp.val($('#kp-plochy-picker-grid input:checked').length);
-            plochyUpdateCount();
-        });
-
-        $tbody.on('click', '.kp-kusy-btn', function () { plochyOpen($(this).closest('tr')); });
-        $('#kp-plochy-cancel').on('click', plochyClose);
-        $plochyModal.on('click', function (e) { if (e.target === this) { plochyClose(); } });
-        $kusyInp.on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#kp-plochy-ok').trigger('click'); } });
-        $('#kp-plochy-ok').on('click', function () {
-            if (!$plochyRow) { return; }
-            var $row = $plochyRow;
-            var csv = '';
-            var mode = plochyMode;
-            if (mode === 'vyber') {
-                var ids = [];
-                $('#kp-plochy-picker-grid input:checked').each(function () { ids.push(this.value); });
-                if (!ids.length) { mode = 'vsetky'; } else { csv = ids.join(','); }
-            }
-            var kusy = parseInt($kusyInp.val(), 10) || 0;
-            plochyClose();
-            $row.find('.kp-plochy-sposob').val(mode);
-            $row.find('.kp-plochy-vyber').val(csv);
-            $row.find('.kp-kusy').val(kusy).trigger('change');
-            plochyState($row);
-        });
 
         /* ===== TLAČ MODAL ===== */
         var $tlacModal = $('#kp-tlac-modal');
@@ -1284,16 +938,6 @@
             applyFilter();
         });
 
-        // Záložka Plochy
-        $('#kp-tabs').on('click', '.kp-tab', function () {
-            if ($(this).attr('data-tab') === 'plochy') { openPlochyTab(); } else { closePlochyTab(); }
-        });
-        $('#kp-plochy-selector').on('click', '.kp-plochy-sel-btn', function () {
-            plochySelectedId = parseInt($(this).attr('data-id'), 10);
-            updateSelectorActive();
-            renderPlochyDetail(plochySelectedId);
-        });
-
         // Aplikácia je position: fixed — presuň ju priamo pod <body>, aby jej
         // pozíciu nemohol ovplyvniť žiadny wrapper témy (transform/filter mení
         // referenčný bod fixed elementov). Zároveň zamkni rolovanie stránky.
@@ -1345,7 +989,6 @@
         document.addEventListener('wheel', function (e) {
             var wrap = document.querySelector('.kp-table-wrap');
             if (!wrap) { return; }
-            if (plochyTabOpen) { return; }           // schéma plôch si scrolluje samostatne
             if (wrap.contains(e.target)) { return; } // vnútri tabuľky funguje natívne
             if (e.target.closest && e.target.closest('.kp-modal-overlay, .kp-tlac-modal, .kp-ac-drop, .kp-platba-drop, .kp-fmt-drop, .flatpickr-calendar')) { return; }
             wrap.scrollTop += e.deltaY;
