@@ -280,8 +280,12 @@ body.kp-scroll-lock {
     display: flex;
     flex-direction: column-reverse;
     border-radius: 10px;
-    box-shadow: 0 4px 20px rgba(0,0,0,.4);
-    border: 1px solid rgba(255,255,255,.08);
+    /* Hore a dole rovnaká medzera ako vľavo a vpravo (15 px): priehľadný okraj s farbou riadkov.
+       Je mimo posúvanej plochy, takže riadky pri posúvaní miznú až na tejto hranici. Čiaru rámčeka kreslí tieň. */
+    border: 1px solid transparent;
+    border-top-width: 15px;
+    border-bottom-width: 15px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 4px 20px rgba(0,0,0,.4);
 }
 /* Tmavé posuvníky (bočný aj spodný) — tieto štýly sa načítajú len na stránke /plagaty/ */
 html { color-scheme: dark; }
