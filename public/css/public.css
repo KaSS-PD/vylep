@@ -385,7 +385,12 @@ input[type="number"].kp-inp { text-align: center; }
 /* Tlač, Iné, Poznámka — centrovanie */
 .kp-tlac, .kp-ine { text-align: center !important; }
 /* ===== FLATPICKR — úprava dark témy ===== */
-body .flatpickr-calendar { border: 1px solid rgba(255,255,255,.15); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+body .flatpickr-calendar { border: 1px solid rgba(255,255,255,.15); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+/* Ako ponuka Platba: bez šípky, kúsok pod bunkou, jemné zvýraznenie */
+body .flatpickr-calendar:before, body .flatpickr-calendar:after { display: none; }
+body .flatpickr-calendar.arrowTop { margin-top: 4px; }
+body .flatpickr-calendar.arrowBottom { margin-top: -4px; }
+body .flatpickr-calendar .flatpickr-weekdays { border-bottom: 1px solid rgba(255,255,255,.06); }
 /* Kalendárik: menší a v tónoch stránky (tmavosivý namiesto modrosivého) */
 body .flatpickr-calendar, body .flatpickr-calendar .flatpickr-months, body .flatpickr-calendar .flatpickr-month,
 body .flatpickr-calendar .flatpickr-weekdays, body .flatpickr-calendar span.flatpickr-weekday,
@@ -399,12 +404,12 @@ body .flatpickr-calendar .flatpickr-month { height: 30px; }
 body .flatpickr-calendar .flatpickr-current-month { font-size: 13px; padding-top: 6px; height: 30px; }
 body .flatpickr-calendar .flatpickr-prev-month, body .flatpickr-calendar .flatpickr-next-month { padding: 7px 10px; height: 30px; }
 body .flatpickr-calendar span.flatpickr-weekday { font-size: 11px; color: rgba(255,255,255,.45); font-weight: 400; }
-body .flatpickr-calendar .flatpickr-day { max-width: 33px; height: 31px; line-height: 29px; font-size: 12px; color: #e5e7eb; }
+body .flatpickr-calendar .flatpickr-day { max-width: 33px; height: 31px; line-height: 29px; font-size: 12px; color: #e5e7eb; border-radius: 6px; }
 body .flatpickr-calendar .flatpickr-day.prevMonthDay, body .flatpickr-calendar .flatpickr-day.nextMonthDay { color: rgba(255,255,255,.35); }
 body .flatpickr-calendar .flatpickr-day.today { border-color: rgba(255,255,255,.3); }
 body .flatpickr-day.flatpickr-disabled, body .flatpickr-day.flatpickr-disabled:hover { color: rgba(255,255,255,.3) !important; opacity: 1; cursor: not-allowed; background: transparent; }
 body .flatpickr-day.selected, body .flatpickr-day.selected:hover { background: #c0392b; border-color: #c0392b; color: #fff; }
-body .flatpickr-day:hover:not(.flatpickr-disabled) { background: rgba(192,57,43,.25); border-color: transparent; }
+body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: rgba(255,255,255,.08); border-color: transparent; }
 .kp-row td input[type="number"]::-webkit-outer-spin-button,
 .kp-row td input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .kp-row td input[type="number"] { -moz-appearance: textfield; appearance: textfield; }

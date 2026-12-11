@@ -124,6 +124,8 @@
                         clickOpens:  false,
                         allowInput:  false,
                         appendTo:    document.body,
+                        positionElement: $inp.closest('td')[0],   // na stred stĺpca OD - DO
+                        position:    'below center',
                         locale:      { firstDayOfWeek: 1 },
                         disable:     isOd ? [ function(date) { return date.getDay() !== 2; } ] : [],
                         onChange: function(selectedDates, dateStr) {
