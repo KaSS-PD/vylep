@@ -322,11 +322,13 @@ html { color-scheme: dark; }
 .kp-row.kp-saving { opacity: .6; pointer-events: none; }
 
 .kp-num  { text-align: center; color: rgba(255,255,255,.3); font-size: 11px; }
+/* číslo riadku: tenšie a sivé (vyššia špecificita prebije farbu buniek tabuľky) */
+.kp-table tbody td.kp-num, .kp-table tbody td.kp-num .kp-num-edit { color: rgba(255,255,255,.38); font-weight: 300; }
 .kp-num-edit {
     display: inline-block; min-width: 14px; cursor: text;
     outline: none; border-radius: 3px;
 }
-.kp-num-edit:hover, .kp-num-edit:focus {
+.kp-num-edit:hover, .kp-num-edit:focus, .kp-table tbody td.kp-num .kp-num-edit:hover, .kp-table tbody td.kp-num .kp-num-edit:focus {
     color: #fff; background: rgba(255,255,255,.1);
     padding: 0 2px;
 }
