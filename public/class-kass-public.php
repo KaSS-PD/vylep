@@ -16,6 +16,12 @@ class KASS_Vylep_Public {
         add_action( 'wp_ajax_kass_pub_save_poradie', array( $this, 'ajax_save_poradie' ) );
         add_action( 'wp_ajax_kass_pub_save_org',     array( $this, 'ajax_save_org' ) );
         add_action( 'wp_ajax_kass_pub_get_obsadenost', array( $this, 'ajax_get_obsadenost' ) );
+        // Na stránke s tabuľkou výlepov sa horná lišta (menu) WordPressu neukazuje
+        add_filter( 'show_admin_bar', array( $this, 'skry_admin_listu' ) );
+    }
+
+    public function skry_admin_listu( $show ) {
+        return $this->is_plagat_page() ? false : $show;
     }
 
     private function is_plagat_page() {
