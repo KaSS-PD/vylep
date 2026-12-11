@@ -1011,6 +1011,18 @@
                 dst[i].style.minWidth = w;
                 dst[i].style.maxWidth = w;
             }
+            // Nadpis Organizácia a Názov akcie začína presne tam, kde text v bunkách
+            var row = main.querySelector('tbody .kp-row');
+            if (row) {
+                [['.kp-th-org', '.kp-ac-input'], ['.kp-th-akcia', '.kp-akcia']].forEach(function (p) {
+                    var th  = head.querySelector(p[0]);
+                    var inp = row.querySelector(p[1]);
+                    if (!th || !inp) { return; }
+                    var td = inp.closest('td'), cs = getComputedStyle(inp);
+                    var off = inp.getBoundingClientRect().left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth) - td.getBoundingClientRect().left;
+                    if (off >= 0 && off < 80) { th.style.paddingLeft = Math.round(off) + 'px'; }
+                });
+            }
         }
         syncHeadWidths();
         $(window).on('resize', syncHeadWidths);
