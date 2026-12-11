@@ -1009,13 +1009,22 @@
 
         // Ukotvená hlavička stĺpcov — synchronizuj šírky s reálnou tabuľkou
         function syncHeadWidths() {
-            // Rámček Organizácie má rovnakú výšku ako tlačidlo Platba
+            // Rámčeky Organizácie a políčok na písanie majú rovnakú výšku ako tlačidlo Platba
             var pb = document.querySelector('#kp-table .kp-platba-btn');
             var pbh = pb ? pb.getBoundingClientRect().height : 0;
             if (pbh) { document.documentElement.style.setProperty('--kp-ctl-h', pbh + 'px'); }
             var main = document.getElementById('kp-table');
             var head = document.getElementById('kp-head-table');
             if (!main || !head) { return; }
+            // Pôvodná výška riadku (bez zmenšených políčok) – riadky si ju nechajú, aj keď sa políčka
+            // zmenšia na výšku Platby (CSS #kp-table.kp-fixh). Meria sa na okamih bez triedy, nič nebliká.
+            var r0 = main.querySelector('tr.kp-row');
+            if (r0 && pbh) {
+                main.classList.remove('kp-fixh');
+                var rh = r0.getBoundingClientRect().height;
+                if (rh) { document.documentElement.style.setProperty('--kp-row-h', rh + 'px'); }
+                main.classList.add('kp-fixh');
+            }
             var src = main.querySelectorAll('thead th');
             var dst = head.querySelectorAll('thead th');
             head.style.width = main.offsetWidth + 'px';
