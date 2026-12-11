@@ -136,6 +136,7 @@ body.kp-scroll-lock {
     border: 1px solid transparent;
     border-bottom: none;
     background: transparent;
+    margin-bottom: 8px; /* medzera medzi názvami stĺpcov a rámčekom tabuľky */
 }
 .kp-head-table {
     width: 100%;
