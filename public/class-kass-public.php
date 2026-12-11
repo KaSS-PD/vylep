@@ -274,6 +274,51 @@ class KASS_Vylep_Public {
                 </div>
                 <div class="kp-header-right">
                     <span id="kp-status" class="kp-status"></span>
+                    <!-- Filtre: po kliknutí na lievik sa ukážu tu, naľavo od neho -->
+                    <div class="kp-toolbar kp-skryty" id="kp-toolbar">
+                        <div class="kp-toolbar-left">
+                            <!-- Filter organizácie -->
+                            <div class="kp-filter-wrap">
+                                <label class="kp-filter-label">Filtrovať:</label>
+                                <select id="kp-filter-org" class="kp-filter-sel">
+                                    <option value="">— všetky organizácie —</option>
+                                    <?php
+                                    // Názvy tak, ako sú napísané v tabuľke (stĺpec Organizácia) za zobrazený rok – nie oficiálne názvy odberateľov
+                                    $org_nazvy = array();
+                                    foreach ( $vylepy as $v ) {
+                                        $nz = trim( (string) ( $v->organizacia_nazov ?? '' ) );
+                                        if ( $nz !== '' ) { $org_nazvy[ $nz ] = true; }
+                                    }
+                                    $org_nazvy = array_keys( $org_nazvy );
+                                    if ( class_exists( 'Collator' ) ) { $col = new Collator( 'sk_SK' ); $col->sort( $org_nazvy ); } else { natcasesort( $org_nazvy ); }
+                                    foreach ( $org_nazvy as $nz ) : ?>
+                                        <option value="<?php echo esc_attr( $nz ); ?>"><?php echo esc_html( $nz ); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <select id="kp-filter-mes" class="kp-filter-sel" style="min-width:120px;">
+                                    <option value="">— všetky mesiace —</option>
+                                    <?php
+                                    $mesiace = array(
+                                        1=>'Január',2=>'Február',3=>'Marec',4=>'Apríl',
+                                        5=>'Máj',6=>'Jún',7=>'Júl',8=>'August',
+                                        9=>'September',10=>'Október',11=>'November',12=>'December'
+                                    );
+                                    foreach ( $mesiace as $mn => $mn_nazov ) :
+                                    ?>
+                                        <option value="<?php echo $mn; ?>"><?php echo esc_html( $mn_nazov ); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <select id="kp-filter-platba" class="kp-filter-sel" style="min-width:110px;">
+                                    <option value="">— všetky platby —</option>
+                                    <option value="FA">Faktúra</option>
+                                    <option value="Z">Zadarmo</option>
+                                    <option value="H">Hotovosť</option>
+                                    <option value="K">Karta</option>
+                                </select>
+                                <button type="button" id="kp-filter-clear" class="kp-btn-clear" style="display:none;">✕ Zrušiť</button>
+                            </div>
+                        </div>
+                    </div>
                     <button class="kp-btn-ico kp-btn-filter" id="kp-btn-filter" type="button" title="Filtre" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button>
                     <button id="kp-btn-vylep-list" class="kp-btn-ico" type="button" onclick="kassVylepList()" title="Výlep" aria-label="Výlep"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><path d="M7 10v2M10 10v2M14 10v2M17 10v2"/><path d="M12 12v2"/><rect x="10.5" y="14" width="3" height="7" rx="1"/></svg></button>
                     <button class="kp-btn-ico" onclick="window.print()" type="button" title="Tlačiť" aria-label="Tlačiť"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
@@ -290,53 +335,6 @@ class KASS_Vylep_Public {
                 </div>
             </div>
 
-            <!-- Toolbar -->
-            <div class="kp-toolbar kp-skryty" id="kp-toolbar">
-                <div class="kp-toolbar-left">
-                    <!-- Filter organizácie -->
-                    <div class="kp-filter-wrap">
-                        <label class="kp-filter-label">Filtrovať:</label>
-                        <select id="kp-filter-org" class="kp-filter-sel">
-                            <option value="">— všetky organizácie —</option>
-                            <?php
-                            // Názvy tak, ako sú napísané v tabuľke (stĺpec Organizácia) za zobrazený rok – nie oficiálne názvy odberateľov
-                            $org_nazvy = array();
-                            foreach ( $vylepy as $v ) {
-                                $nz = trim( (string) ( $v->organizacia_nazov ?? '' ) );
-                                if ( $nz !== '' ) { $org_nazvy[ $nz ] = true; }
-                            }
-                            $org_nazvy = array_keys( $org_nazvy );
-                            if ( class_exists( 'Collator' ) ) { $col = new Collator( 'sk_SK' ); $col->sort( $org_nazvy ); } else { natcasesort( $org_nazvy ); }
-                            foreach ( $org_nazvy as $nz ) : ?>
-                                <option value="<?php echo esc_attr( $nz ); ?>"><?php echo esc_html( $nz ); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <select id="kp-filter-mes" class="kp-filter-sel" style="min-width:120px;">
-                            <option value="">— všetky mesiace —</option>
-                            <?php
-                            $mesiace = array(
-                                1=>'Január',2=>'Február',3=>'Marec',4=>'Apríl',
-                                5=>'Máj',6=>'Jún',7=>'Júl',8=>'August',
-                                9=>'September',10=>'Október',11=>'November',12=>'December'
-                            );
-                            foreach ( $mesiace as $mn => $mn_nazov ) :
-                            ?>
-                                <option value="<?php echo $mn; ?>"><?php echo esc_html( $mn_nazov ); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <select id="kp-filter-platba" class="kp-filter-sel" style="min-width:110px;">
-                            <option value="">— všetky platby —</option>
-                            <option value="FA">Faktúra</option>
-                            <option value="Z">Zadarmo</option>
-                            <option value="H">Hotovosť</option>
-                            <option value="K">Karta</option>
-                        </select>
-                        <button type="button" id="kp-filter-clear" class="kp-btn-clear" style="display:none;">✕ Zrušiť</button>
-                    </div>
-                </div>
-                <div class="kp-toolbar-right">
-                </div>
-            </div>
 
             <?php
             $thead_row = '<tr>
