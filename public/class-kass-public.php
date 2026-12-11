@@ -281,13 +281,15 @@ class KASS_Vylep_Public {
                             <?php endfor; ?>
                         </select>
                     </div>
+                    <button class="kp-btn-add" id="kp-add-row" type="button">+ Pridať riadok</button>
+                    <button id="kp-btn-vylep-list" class="kp-btn-print" type="button" onclick="kassVylepList()">📋 Výlep</button>
+                    <button class="kp-btn-print" onclick="window.print()" type="button">🖨 Tlačiť</button>
                 </div>
             </div>
 
             <!-- Toolbar -->
             <div class="kp-toolbar">
                 <div class="kp-toolbar-left">
-                    <button class="kp-btn-add" id="kp-add-row" type="button">+ Pridať riadok</button>
                     <!-- Filter organizácie -->
                     <div class="kp-filter-wrap">
                         <label class="kp-filter-label">Filtrovať:</label>
@@ -322,8 +324,6 @@ class KASS_Vylep_Public {
                 </div>
                 <div class="kp-toolbar-right">
                     <span id="kp-status" class="kp-status"></span>
-                    <button id="kp-btn-vylep-list" class="kp-btn-print" type="button" onclick="kassVylepList()">📋 Výlep</button>
-                    <button class="kp-btn-print" onclick="window.print()" type="button">🖨 Tlačiť</button>
                 </div>
             </div>
 
