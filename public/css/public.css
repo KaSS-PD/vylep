@@ -291,6 +291,8 @@ html { color-scheme: dark; }
 .kp-th-akcia { width: 200px; }
 /* Organizácia a Názov akcie: nadpis vľavo, presne nad začiatkom hodnôt (bunka 5px + pole 5px) */
 .kp-table thead th.kp-th-org, .kp-table thead th.kp-th-akcia { text-align: left; padding-left: 10px; }
+/* Organizácia ďalej od Formátu */
+.kp-table tbody td.kp-org-cell { padding-left: 22px; }
 .kp-th-date  { width: 96px; }
 .kp-th-sep   { margin: 0 11px; color: rgba(255,255,255,.38); font-weight: 300; }
 

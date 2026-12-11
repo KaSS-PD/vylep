@@ -605,7 +605,7 @@ class KASS_Vylep_Public {
       </div>
     </div>
   </td>
-  <td>
+  <td class=\"kp-org-cell\">
     <div class=\"kp-ac-wrap\">
       <input type=\"text\" class=\"kp-inp kp-ac-input\" placeholder=\"Začni písať…\" value=\"$org_nazov\" autocomplete=\"off\">
       <input type=\"hidden\" class=\"kp-ac-id\" name=\"organizacia_id\" value=\"$org_id\">
