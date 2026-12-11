@@ -748,6 +748,33 @@
         // Zatvoriť kliknutím mimo
         $(document).on('click', function () { $('.kp-platba-drop').removeClass('open'); });
 
+        // Výber roku v hlavičke – ako Platba: klik otvorí zoznam rokov dole, druhý klik ho zavrie.
+        // Zoznam sa presunie do <body>, aby sa správne umiestnil pod tlačidlo.
+        var $rokDrop = $('.kp-rok-drop').first().appendTo(document.body);
+        function rokClose() { $rokDrop.removeClass('open'); $('.kp-rok-btn').removeClass('kp-open'); }
+        $(document).on('click', '.kp-rok-btn', function (e) {
+            e.stopPropagation();
+            var $btn = $(this);
+            var wasOpen = $rokDrop.hasClass('open');
+            $('.kp-platba-drop, .kp-fmt-drop').removeClass('open');
+            rokClose();
+            if (!wasOpen) {
+                openFixedDrop($btn, $rokDrop);
+                $btn.addClass('kp-open');
+                // zarovnaj zoznam na stred tlačidla a ukáž vybraný rok
+                var r = $btn[0].getBoundingClientRect();
+                $rokDrop.css({ minWidth: r.width + 'px' });
+                $rokDrop.css({ left: (r.left + r.width / 2 - $rokDrop.outerWidth() / 2) + 'px' });
+                var $akt = $rokDrop.find('.kp-rok-akt');
+                if ($akt.length) { $rokDrop.scrollTop($akt[0].offsetTop - $rokDrop.height() / 2 + $akt.outerHeight() / 2); }
+            }
+        });
+        $(document).on('click', function (e) { if (!$(e.target).closest('.kp-rok-drop').length) { rokClose(); } });
+        $(document).on('keydown', '.kp-rok-btn', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(this).trigger('click'); }
+            if (e.key === 'Escape') { rokClose(); }
+        });
+
         /* ===== TLAČ MODAL ===== */
         var $tlacModal = $('#kp-tlac-modal');
         var $tlacRow = null;
