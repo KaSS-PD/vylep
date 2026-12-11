@@ -172,6 +172,15 @@ body.kp-scroll-lock {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 10px; gap: 10px; flex-wrap: wrap;
 }
+/* Horná lišta na celú šírku okna a až po vrch – pás bez zaoblených rohov.
+   Okraje rušia odsadenie stránky (60 px po stranách, 10 px hore); obsah ostáva tam, kde bol. */
+.kp-sticky-top .kp-header {
+    margin: -10px -60px 10px;
+    padding: 12px 77px;
+    border: none;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    border-radius: 0;
+}
 .kp-header-left  { display: flex; align-items: center; gap: 10px; }
 .kp-header-logo { display: block; height: 22px; width: auto; margin-right: 2px; }
 .kp-header-title { font-size: 15px; font-weight: 700; color: #fff; }
