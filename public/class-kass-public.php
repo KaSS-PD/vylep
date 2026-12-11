@@ -342,6 +342,7 @@ class KASS_Vylep_Public {
                 <th class="kp-th-num">Č.</th>
                 <th class="kp-th-platba">Platba</th>
                 <th class="kp-th-fmt">Formát</th>
+                <th class="kp-th-gap"></th>
                 <th class="kp-th-org">Organizácia</th>
                 <th class="kp-th-akcia">Názov akcie</th>
                 <th class="kp-th-date">Od<span class="kp-th-sep">-</span>Do</th>
@@ -391,7 +392,7 @@ class KASS_Vylep_Public {
                     </tbody>
                     <tfoot>
                         <tr id="kp-sum-row">
-                            <td colspan="9" class="kp-sum-label">Spolu:</td>
+                            <td colspan="10" class="kp-sum-label">Spolu:</td>
                             <td class="kp-sum" id="kp-sum-vylep">—</td>
                             <td class="kp-sum" id="kp-sum-tlac">—</td>
                             <td class="kp-sum" id="kp-sum-ine">—</td>
@@ -605,6 +606,7 @@ class KASS_Vylep_Public {
       </div>
     </div>
   </td>
+  <td class=\"kp-gap\"></td>
   <td class=\"kp-org-cell\">
     <div class=\"kp-ac-wrap\">
       <input type=\"text\" class=\"kp-inp kp-ac-input\" placeholder=\"Začni písať…\" value=\"$org_nazov\" autocomplete=\"off\">
