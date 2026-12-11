@@ -138,8 +138,8 @@ body.kp-scroll-lock {
     background: transparent;
     margin-bottom: 8px; /* medzera medzi názvami stĺpcov a rámčekom tabuľky */
 }
-/* Vľavo prázdny stĺpec široký ako pás bočného posuvníka vpravo (šírku meria kpEdgeFix hneď za tabuľkou) – bez čiar */
-.kp-table thead tr th.kp-th-edge, .kp-table tr td.kp-edge { width: var(--kp-gut, 0px); min-width: 0; padding: 0 !important; border: none !important; box-shadow: none !important; background: transparent !important; }
+/* Vľavo prázdny stĺpec široký ako pás bočného posuvníka vpravo (15 px; ak má prehliadač iný posuvník, upraví kpEdgeFix) – bez čiar */
+.kp-table thead tr th.kp-th-edge, .kp-table tr td.kp-edge { width: var(--kp-gut, 15px); min-width: 0; padding: 0 !important; border: none !important; box-shadow: none !important; background: transparent !important; }
 .kp-head-table {
     width: 100%;
     table-layout: fixed;
@@ -355,6 +355,19 @@ html { color-scheme: dark; }
 .kp-th-num2  { width: 72px; }
 .kp-th-note  { width: 100px; }
 .kp-th-act   { width: 76px; }
+/* Šírky v pomere ako vyššie (spolu 1326 px), zapísané v percentách: tabuľka potom rozdelí šírku medzi ne
+   a prázdny prvý stĺpec (kp-edge) ostane presne taký široký, aký je – bez prepočítavania skriptom, hneď od vykreslenia. */
+.kp-table thead tr th.kp-th-num { width: calc(100% * 28 / 1326); }
+.kp-table thead tr th.kp-th-platba { width: calc(100% * 40 / 1326); }
+.kp-table thead tr th.kp-th-fmt { width: calc(100% * 44 / 1326); }
+.kp-table thead tr th.kp-th-gap { width: calc(100% * 24 / 1326); }
+.kp-table thead tr th.kp-th-org { width: calc(100% * 140 / 1326); }
+.kp-table thead tr th.kp-th-akcia { width: calc(100% * 200 / 1326); }
+.kp-table thead tr th.kp-th-date { width: calc(100% * 96 / 1326); }
+.kp-table thead tr th.kp-th-sm { width: calc(100% * 54 / 1326); }
+.kp-table thead tr th.kp-th-kusy { width: calc(100% * 48 / 1326); }
+.kp-table thead tr th.kp-th-num2 { width: calc(100% * 72 / 1326); }
+.kp-table thead tr th.kp-th-act { width: calc(100% * 76 / 1326); }
 
 /* Riadky */
 .kp-row td {
