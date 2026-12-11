@@ -18,6 +18,44 @@ class KASS_Vylep_Public {
         add_action( 'wp_ajax_kass_pub_get_obsadenost', array( $this, 'ajax_get_obsadenost' ) );
         // Na stránke s tabuľkou výlepov sa horná lišta (menu) WordPressu neukazuje
         add_filter( 'show_admin_bar', array( $this, 'skry_admin_listu' ) );
+        // Adresa roka v tvare /plagaty/2026/ (WordPress ju chápe ako „stranu“ stránky)
+        add_filter( 'pre_handle_404', array( $this, 'rok_bez_404' ), 10, 2 );
+        add_action( 'template_redirect', array( $this, 'presmeruj_stary_rok' ) );
+    }
+
+    /** Rok z adresy /plagaty/2026/ (alebo zo starého ?rok=2026); inak 0. */
+    private function rok_z_adresy() {
+        $page = (int) get_query_var( 'page' );
+        if ( $page >= 2000 && $page <= 2100 ) { return $page; }
+        $rok = isset( $_GET['rok'] ) ? (int) $_GET['rok'] : 0;
+        return ( $rok >= 2000 && $rok <= 2100 ) ? $rok : 0;
+    }
+
+    /** Adresa stránky pre daný rok, napr. https://kasspd.sk/plagaty/2026/ */
+    private function rok_url( $rok ) {
+        return trailingslashit( get_permalink() ) . user_trailingslashit( (string) (int) $rok, 'single_paged' );
+    }
+
+    /** /plagaty/2026/ nie je chyba 404 – stránka nemá viac strán, ale číslo je rok. */
+    public function rok_bez_404( $skip, $query ) {
+        // Pozor: globálna $post tu ešte nie je nastavená, preto sa pozerá priamo do výsledku dopytu
+        $post = isset( $query->post ) ? $query->post : null;
+        if ( ! $skip && $query->is_singular() && $post instanceof WP_Post && has_shortcode( $post->post_content, 'kass_plagat' ) ) {
+            $page = (int) $query->get( 'page' );
+            if ( $page >= 2000 && $page <= 2100 ) { return true; }
+        }
+        return $skip;
+    }
+
+    /** Staré odkazy ?rok=2026 presmeruje na /plagaty/2026/. */
+    public function presmeruj_stary_rok() {
+        if ( isset( $_GET['rok'] ) && $this->is_plagat_page() && ! get_query_var( 'page' ) ) {
+            $rok = (int) $_GET['rok'];
+            if ( $rok >= 2000 && $rok <= 2100 ) {
+                wp_safe_redirect( $this->rok_url( $rok ), 301 );
+                exit;
+            }
+        }
     }
 
     public function skry_admin_listu( $show ) {
@@ -213,7 +251,7 @@ class KASS_Vylep_Public {
     private function render_tabulka() {
         $t_start = microtime( true );
         $user    = wp_get_current_user();
-        $rok     = isset( $_GET['rok'] ) ? (int) $_GET['rok'] : (int) date( 'Y' );
+        $rok     = $this->rok_z_adresy() ?: (int) date( 'Y' );
         $vylepy  = KASS_Vylep_DB::get_vylepy( array( 'rok' => $rok, 'rucne_poradie' => true ) );
         $logout_url = wp_nonce_url( add_query_arg( array( 'kass_logout' => '1', 'kass_back' => rawurlencode( get_permalink() ) ), get_permalink() ), 'kass_logout' );
 
@@ -235,14 +273,14 @@ class KASS_Vylep_Public {
                     </div>
                 </div>
                 <div class="kp-header-right">
-                    <form method="get" style="display:inline-flex;align-items:center;gap:6px;">
+                    <div style="display:inline-flex;align-items:center;gap:6px;">
                         <label style="color:rgba(255,255,255,.75);font-size:13px;">Rok:</label>
-                        <select name="rok" onchange="this.form.submit()" class="kp-sel-rok">
+                        <select onchange="location.href=this.value" class="kp-sel-rok">
                             <?php for ( $y = 2014; $y <= (int)date('Y')+1; $y++ ) : ?>
-                                <option value="<?php echo $y; ?>" <?php selected( $rok, $y ); ?>><?php echo $y; ?></option>
+                                <option value="<?php echo esc_url( $this->rok_url( $y ) ); ?>" <?php selected( $rok, $y ); ?>><?php echo $y; ?></option>
                             <?php endfor; ?>
                         </select>
-                    </form>
+                    </div>
                 </div>
             </div>
 
