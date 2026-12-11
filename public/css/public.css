@@ -170,9 +170,12 @@ body.kp-scroll-lock {
 .kp-header-sub   { font-size: 11px; color: rgba(255,255,255,.5); }
 .kp-header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .kp-sel-rok {
-    font-size: 13px; padding: 4px 8px; border-radius: 6px;
-    border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff;
+    font-size: 13px; padding: 4px 8px; border-radius: 6px; color: #fff; cursor: pointer;
+    /* bez rámčeka a pozadia — !important prebije štýl výberov z témy */
+    border: none !important; background-color: transparent !important; box-shadow: none !important; outline: none;
+    width: auto !important; height: auto !important; min-height: 0 !important;
 }
+.kp-sel-rok:hover, .kp-sel-rok:focus { background-color: rgba(255,255,255,.08) !important; }
 .kp-sel-rok option { color: #111; background: #fff; }
 .kp-username { font-size: 13px; color: rgba(255,255,255,.7); }
 .kp-logout {
