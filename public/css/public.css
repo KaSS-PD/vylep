@@ -138,6 +138,8 @@ body.kp-scroll-lock {
     background: transparent;
     margin-bottom: 8px; /* medzera medzi názvami stĺpcov a rámčekom tabuľky */
 }
+/* Vľavo rovnaká medzera, akú má tabuľka vpravo pre bočný posuvník (šírku meria table.js) */
+.kp-head-wrap, .kp-table-wrap { padding-left: var(--kp-gut, 0px); }
 .kp-head-table {
     width: 100%;
     table-layout: fixed;
@@ -569,7 +571,7 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
         background: #fff !important;
     }
     .kp-app { display: block !important; }
-    .kp-table-wrap { overflow: visible; display: block !important; height: auto !important; visibility: visible !important; box-shadow: none; border: none; border-radius: 0; }
+    .kp-table-wrap { padding-left: 0 !important; overflow: visible; display: block !important; height: auto !important; visibility: visible !important; box-shadow: none; border: none; border-radius: 0; }
     .kp-table { background: #fff !important; font-size: 8pt; }
     .kp-table thead th { background: #1a1a1a !important; color: #fff !important; font-size: 7.5pt; padding: 4px 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     /* Sticky panel je pri tlači skrytý — obnov hlavičku stĺpcov v tabuľke */
