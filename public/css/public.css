@@ -193,6 +193,10 @@ body.kp-scroll-lock {
 .kp-toolbar-right { display: flex; align-items: center; gap: 10px; }
 /* Filtre sú skryté, ukáže ich ikonka filtra v hlavičke */
 .kp-toolbar.kp-skryty { display: none; }
+/* Filtre v hornej lište naľavo od lievika */
+.kp-header-right .kp-toolbar { margin: 0; flex-wrap: nowrap; }
+.kp-header-right .kp-toolbar-left, .kp-header-right .kp-filter-wrap { flex-wrap: nowrap; }
+.kp-header-right #kp-filter-org { max-width: 220px; }
 .kp-btn-filter { display: inline-flex; align-items: center; justify-content: center; padding: 7px 10px; position: relative; }
 .kp-btn-filter svg { display: block; }
 .kp-btn-filter.kp-otvorene { background: rgba(255,255,255,.22); }
