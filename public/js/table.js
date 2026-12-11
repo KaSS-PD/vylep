@@ -387,12 +387,15 @@
         $.post(KP.ajax, data, function (res) {
             $tr.removeClass('kp-saving kp-autosave');
             if (res.success) {
+                var wasNew = !(parseInt($tr.attr('data-id'), 10) || 0);
                 $tr.data('id', res.data.id).attr('data-id', res.data.id)
                    .attr('data-org', orgNazov)
                    .removeClass('kp-row-new');
                 // Aktualizuj odkaz na faktúru
                 $tr.find('.kp-btn-fakt').attr('href', KP.faktUrl + res.data.id);
                 status('Uložené ✓', true);
+                // Nový riadok dostane svoje miesto aj v uloženom poradí (ak sa poradie už ručne menilo)
+                if (wasNew && orderUsed) { saveOrder(); }
                 recalcTotals();
                 refreshObsadenostIfOpen();
             } else {
@@ -456,40 +459,66 @@
         recalcTotals();
     }
 
-    /* ===== PREČÍSLOVANIE ===== */
+    /* ===== PREČÍSLOVANIE A RUČNÉ PORADIE ===== */
+    // Čísla riadkov idú vždy za sebou (1, 2, 3, …) cez celú tabuľku, aj cez riadky skryté filtrom.
+    // Keď sa číslo riadku prepíše (napr. na 5), riadok sa presunie na 5. miesto a ostatné sa posunú.
+    var orderUsed = false;   // true = v tabuľke sa už používa ručné poradie (ukladá sa do databázy)
+    var rowsBusy  = false;   // true = staršie riadky sa ešte dopĺňajú
+
     function renumber() {
         var n = 1;
-        // Renumber visible rows
-        function renumberRows() {
-            var n = 1;
-            $('#kp-tbody .kp-row').filter(isRowShown).each(function () {
-                $(this).find('.kp-num-edit').text(n++);
-            });
-        }
+        $('#kp-tbody .kp-row').each(function () {
+            var span = this.querySelector('.kp-num-edit');
+            if (span && span.textContent !== String(n)) { span.textContent = n; }
+            n++;
+        });
+    }
 
-        // Sort rows by number on blur of num-edit
+    function saveOrder() {
+        var ids = [];
+        $('#kp-tbody .kp-row').each(function () {
+            var id = parseInt($(this).attr('data-id'), 10) || 0;
+            if (id) { ids.push(id); }
+        });
+        if (!ids.length) { return; }
+        orderUsed = true;
+        $.post(KP.ajax, { action: 'kass_pub_save_poradie', nonce: KP.nonce, ids: ids }, function (res) {
+            if (res && res.success) { status('Poradie uložené ✓', true); }
+            else { status('Chyba pri ukladaní poradia.', false); }
+        }).fail(function () { status('Chyba pri ukladaní poradia.', false); });
+    }
+
+    // Presunie riadok na zadané miesto (1 = prvý) a prečísluje ostatné
+    function moveRowTo($row, target) {
+        var $others = $('#kp-tbody .kp-row').not($row);
+        var current = $('#kp-tbody .kp-row').index($row) + 1;
+        target = Math.max(1, Math.min(target, $others.length + 1));
+        if (target === current) { renumber(); return false; }
+        if (target > $others.length) { $others.last().after($row); }
+        else { $others.eq(target - 1).before($row); }
+        renumber();
+        recalcTotals();
+        return true;
+    }
+
+    function initNumEdit($tbody) {
+        orderUsed = $tbody.attr('data-rucne') === '1';
+
+        $tbody.on('keydown', '.kp-num-edit', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); this.blur(); }
+            else if (e.key === 'Escape') { e.preventDefault(); $(this).data('kp-num-cancel', true); this.blur(); }
+        });
+
         $tbody.on('blur', '.kp-num-edit', function () {
             var $span = $(this);
-            var newNum = parseInt($span.text(), 10);
-            if (isNaN(newNum) || newNum < 1) { renumberRows(); return; }
-
-            var $row = $span.closest('.kp-row');
-            var $rows = $('#kp-tbody .kp-row').detach();
-
-            // Set sort key on each row
-            $rows.each(function () {
-                var n = parseInt($(this).find('.kp-num-edit').text(), 10) || 999;
-                $(this).data('sortnum', n);
-            });
-
-            // Sort by sortnum
-            $rows.sort(function (a, b) {
-                return $(a).data('sortnum') - $(b).data('sortnum');
-            });
-
-            $tbody.append($rows);
-            renumberRows();
-            recalcTotals();
+            var $row  = $span.closest('.kp-row');
+            if ($span.data('kp-num-cancel')) { $span.removeData('kp-num-cancel'); renumber(); return; }
+            var target = parseInt(String($span.text()).replace(/[^0-9]/g, ''), 10);
+            if (isNaN(target) || target < 1) { renumber(); return; }
+            if (rowsBusy) { renumber(); status('Počkaj, kým sa načítajú staršie záznamy…', false); return; }
+            if (!moveRowTo($row, target)) { return; }
+            $row[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            saveOrder();
         });
     }
 
@@ -784,6 +813,7 @@
 
         // Init existujúcich riadkov
         $tbody.find('.kp-row').each(function () { initRow($(this)); });
+        initNumEdit($tbody);
 
         var t0Init = (window.performance && performance.now) ? performance.now() : 0;
         if (window.console) { console.info('[kass-vylep] stránka začala spracovanie v ' + Math.round(t0Init) + ' ms od otvorenia, prvé riadky pripravené'); }
@@ -796,13 +826,14 @@
             var pending = Array.prototype.slice.call(tpl.content.children);
             var total = pending.length + $tbody.find('.kp-row').length;
             var CHUNK = 45;
-            rowsLoading = true;
+            rowsLoading = true; rowsBusy = true;
             $('#kp-sum-row').addClass('kp-sum-loading');
             $('#kp-count').text(total + ' riadkov');
             function finish() {
                 if (window.console) { console.info('[kass-vylep] všetkých ' + total + ' riadkov hotových po ' + Math.round(performance.now()) + ' ms'); }
-                rowsLoading = false;
+                rowsLoading = false; rowsBusy = false;
                 $(tpl).remove();
+                renumber();
                 $('#kp-sum-row').removeClass('kp-sum-loading');
                 if ($('#kp-filter-org').val() || $('#kp-filter-mes').val() || $('#kp-filter-platba').val()) { applyFilter(); }
                 else { $('#kp-count').text($tbody.find('.kp-row').length + ' riadkov'); recalcTotals(); }

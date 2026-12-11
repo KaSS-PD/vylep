@@ -15,7 +15,7 @@ Pri aktivácii sa automaticky vytvoria databázové tabuľky a naplní sa výcho
 
 **Čo neprelepiť** – hlavná stránka. Vyber utorok (deň výlepu) a zobrazí sa zoznam plagátov, ktoré sú v tom týždni ešte aktívne a nesmú sa prelepiť. Dá sa listovať po týždňoch a zoznam vytlačiť.
 
-**Evidencia výlepov** – zoznam všetkých výlepov po rokoch, ako v pôvodnom exceli. Pri každom zázname je odkaz na úpravu, generovanie faktúry a zmazanie. Pri pridávaní výlepu sa dátum automaticky zarovná na utorok a koniec výlepu sa vypočíta podľa počtu týždňov.
+**Evidencia výlepov** – zoznam všetkých výlepov po rokoch, ako v pôvodnom exceli. Pri každom zázname je odkaz na úpravu, generovanie faktúry a zmazanie. Pri pridávaní výlepu sa dátum automaticky zarovná na utorok a koniec výlepu sa vypočíta podľa počtu týždňov. Čísla riadkov idú vždy za sebou: keď prepíšeš číslo riadku (napr. na 5) a stlačíš Enter, riadok sa presunie na 5. miesto a ostatné sa posunú o jeden. Takto zmenené poradie sa uloží a ostane aj po obnovení stránky; kým poradie nikto nemenil, riadky sú zoradené podľa dátumu.
 
 **Odberatelia** – databáza organizácií so všetkými fakturačnými údajmi (IČO, DIČ, IČ DPH, IBAN…). Pri tvorbe faktúry sa údaje načítajú automaticky.
 

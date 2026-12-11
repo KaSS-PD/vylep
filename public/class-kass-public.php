@@ -13,6 +13,7 @@ class KASS_Vylep_Public {
         add_action( 'init', array( $this, 'handle_logout' ) );
         add_action( 'wp_ajax_kass_pub_save_vylep',   array( $this, 'ajax_save_vylep' ) );
         add_action( 'wp_ajax_kass_pub_delete_vylep', array( $this, 'ajax_delete_vylep' ) );
+        add_action( 'wp_ajax_kass_pub_save_poradie', array( $this, 'ajax_save_poradie' ) );
         add_action( 'wp_ajax_kass_pub_save_org',     array( $this, 'ajax_save_org' ) );
         add_action( 'wp_ajax_kass_pub_get_obsadenost', array( $this, 'ajax_get_obsadenost' ) );
     }
@@ -157,6 +158,13 @@ class KASS_Vylep_Public {
         wp_send_json_success();
     }
 
+    public function ajax_save_poradie() {
+        check_ajax_referer( 'kass_pub', 'nonce' );
+        if ( ! is_user_logged_in() ) { wp_send_json_error( 'Nie ste prihlásený.' ); }
+        $ids = isset( $_POST['ids'] ) ? (array) $_POST['ids'] : array();
+        wp_send_json_success( array( 'pocet' => KASS_Vylep_DB::save_poradie( $ids ) ) );
+    }
+
     public function ajax_save_org() {
         check_ajax_referer( 'kass_pub', 'nonce' );
         if ( ! is_user_logged_in() ) { wp_send_json_error( 'Nie ste prihlásený.' ); }
@@ -215,7 +223,7 @@ class KASS_Vylep_Public {
         $t_start = microtime( true );
         $user    = wp_get_current_user();
         $rok     = isset( $_GET['rok'] ) ? (int) $_GET['rok'] : (int) date( 'Y' );
-        $vylepy  = KASS_Vylep_DB::get_vylepy( array( 'rok' => $rok ) );
+        $vylepy  = KASS_Vylep_DB::get_vylepy( array( 'rok' => $rok, 'rucne_poradie' => true ) );
         $logout_url = wp_nonce_url( add_query_arg( array( 'kass_logout' => '1', 'kass_back' => rawurlencode( get_permalink() ) ), get_permalink() ), 'kass_logout' );
 
         // Zoznam organizácií pre filter
@@ -336,7 +344,8 @@ class KASS_Vylep_Public {
             <div class="kp-table-wrap">
                 <table class="kp-table" id="kp-table">
                     <thead class="kp-thead-src"><?php echo $thead_row; ?></thead>
-                    <tbody id="kp-tbody">
+                    <?php $rucne = false; foreach ( $vylepy as $v ) { if ( ! empty( $v->poradie ) ) { $rucne = true; break; } } ?>
+                    <tbody id="kp-tbody" data-rucne="<?php echo $rucne ? '1' : '0'; ?>">
                         <?php
                         // Najnovších KP_RIADKOV_HNED riadkov sa vykreslí hneď, staršie ide do <template>
                         // a JS ich dopĺňa po dávkach (vykreslenie stoviek riadkov naraz je pomalé).
