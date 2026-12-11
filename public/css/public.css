@@ -403,6 +403,9 @@ input[type="number"].kp-inp { text-align: center; }
 .kp-tlac, .kp-ine { text-align: center !important; }
 /* ===== FLATPICKR — úprava dark témy ===== */
 body .flatpickr-calendar { border: 1px solid rgba(255,255,255,.15); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+/* Všetky štyri rohy rovnako zaoblené – hlavička s mesiacom ani tieň témy ich neprekryjú */
+body .flatpickr-calendar { overflow: hidden; -webkit-box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+body .flatpickr-calendar .flatpickr-months, body .flatpickr-calendar .flatpickr-month { border-radius: 7px 7px 0 0; }
 /* Ako ponuka Platba: bez šípky, kúsok pod bunkou, jemné zvýraznenie */
 body .flatpickr-calendar:before, body .flatpickr-calendar:after { display: none; }
 body .flatpickr-calendar.arrowTop { margin-top: 4px; }
