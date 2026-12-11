@@ -276,11 +276,14 @@ class KASS_Vylep_Public {
                     <span id="kp-status" class="kp-status"></span>
                     <div style="display:inline-flex;align-items:center;gap:6px;">
                         <label style="color:rgba(255,255,255,.75);font-size:13px;">Rok:</label>
-                        <select onchange="location.href=this.value" class="kp-sel-rok">
-                            <?php for ( $y = 2014; $y <= (int)date('Y')+1; $y++ ) : ?>
-                                <option value="<?php echo esc_url( $this->rok_url( $y ) ); ?>" <?php selected( $rok, $y ); ?>><?php echo $y; ?></option>
-                            <?php endfor; ?>
-                        </select>
+                        <div class="kp-rok-wrap">
+                            <div class="kp-platba-btn kp-rok-btn" role="button" tabindex="0" title="Vybrať rok"><?php echo (int) $rok; ?></div>
+                            <div class="kp-platba-drop kp-rok-drop">
+                                <?php for ( $y = (int)date('Y')+1; $y >= 2014; $y-- ) : ?>
+                                    <a class="kp-platba-opt kp-rok-opt<?php echo $rok === $y ? ' kp-rok-akt' : ''; ?>" href="<?php echo esc_url( $this->rok_url( $y ) ); ?>"><?php echo $y; ?></a>
+                                <?php endfor; ?>
+                            </div>
+                        </div>
                     </div>
                     <button class="kp-btn-print kp-btn-filter" id="kp-btn-filter" type="button" title="Filtre" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button>
                     <button class="kp-btn-add" id="kp-add-row" type="button">+ Pridať riadok</button>
