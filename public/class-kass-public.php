@@ -45,19 +45,6 @@ class KASS_Vylep_Public {
                     'nazov'     => $o->nazov,
                 );
             }
-            $plochy_list = array();
-            foreach ( KASS_Vylep_Plochy::get_all() as $p ) {
-                $plochy_list[] = array(
-                    'id'     => (int) $p->id,
-                    'cislo'  => (int) $p->cislo,
-                    'nazov'  => $p->nazov,
-                    'top10'  => (bool) $p->top10,
-                    'top15'  => (bool) $p->top15,
-                    'top20'  => (bool) $p->top20,
-                    'topUnits'    => (float) $p->top_units,
-                    'bottomUnits' => (float) $p->bottom_units,
-                );
-            }
             $this->js_data = array(
                 'ajax'      => admin_url( 'admin-ajax.php' ),
                 'nonce'     => wp_create_nonce( 'kass_pub' ),
@@ -65,7 +52,6 @@ class KASS_Vylep_Public {
                 'cennik'    => KASS_Vylep_Cennik::get_js_matrix(),
                 'faktUrl'   => admin_url( 'admin.php?page=kass-faktura&vylep=' ),
                 'tlacCennik' => KASS_Vylep_Cennik::get_tlac_matrix(),
-                'plochy'    => $plochy_list,
             );
             // Po wp_print_footer_scripts (priorita 20), takže jQuery a flatpickr sú už načítané
             add_action( 'wp_footer', array( $this, 'print_inline_js' ), 100 );
@@ -137,10 +123,8 @@ class KASS_Vylep_Public {
             'tlac_riadky'       => $_POST['tlac_riadky'] ?? '',
             'ine'               => $_POST['ine'] ?? 0,
             'poznamka'          => $_POST['poznamka'] ?? '',
-            'plochy_sposob'     => $_POST['plochy_sposob'] ?? 'vsetky',
-            'plochy_vyber'      => $_POST['plochy_vyber'] ?? '',
-            'orientacia'        => $_POST['orientacia'] ?? 'v',
         );
+        // Plochy a orientácia sa v tabuľke už nezadávajú — pri uložení ostanú v databáze, ako boli
         $new_id = KASS_Vylep_DB::save_vylep( $data, $id );
         $row    = KASS_Vylep_DB::get_vylep( $new_id );
         wp_send_json_success( array( 'id' => $new_id, 'row' => $row ) );
@@ -262,10 +246,6 @@ class KASS_Vylep_Public {
             <!-- Toolbar -->
             <div class="kp-toolbar">
                 <div class="kp-toolbar-left">
-                    <div class="kp-tabs" id="kp-tabs">
-                        <button type="button" class="kp-tab active" data-tab="tabulka">📋 Tabuľka</button>
-                        <button type="button" class="kp-tab" data-tab="plochy">🧱 Plochy</button>
-                    </div>
                     <button class="kp-btn-add" id="kp-add-row" type="button">+ Pridať riadok</button>
                     <!-- Filter organizácie -->
                     <div class="kp-filter-wrap">
@@ -374,12 +354,6 @@ class KASS_Vylep_Public {
                         </tr>
                     </tfoot>
                 </table>
-            </div>
-
-            <!-- Plochy (vizualizácia obsadenosti) -->
-            <div class="kp-plochy-view" id="kp-plochy-view">
-                <div class="kp-plochy-selector" id="kp-plochy-selector"></div>
-                <div class="kp-plochy-detail" id="kp-plochy-detail"></div>
             </div>
 
             </div><!-- .kp-body -->
@@ -527,29 +501,6 @@ class KASS_Vylep_Public {
             </div>
         </div>
 
-        <!-- Priradenie plôch modal (rovnaký vzor ako Tlač) -->
-        <div class="kp-tlac-modal" id="kp-plochy-modal">
-            <div class="kp-tlac-box" style="width:440px;">
-                <h3>🧱 Kusy a plochy</h3>
-                <div class="kp-plochy-kusy-row">
-                    <label for="kp-plochy-kusy">Počet kusov</label>
-                    <input type="number" id="kp-plochy-kusy" min="0" max="999">
-                </div>
-                <div class="kp-plochy-modes" id="kp-plochy-modes">
-                    <button type="button" class="kp-plochy-mode-btn" data-val="vsetky">26 (všetky)</button>
-                    <button type="button" class="kp-plochy-mode-btn" data-val="top10">TOP 10</button>
-                    <button type="button" class="kp-plochy-mode-btn" data-val="top15">TOP 15</button>
-                    <button type="button" class="kp-plochy-mode-btn" data-val="top20">TOP 20</button>
-                    <button type="button" class="kp-plochy-mode-btn" data-val="vyber">Vybrať konkrétne</button>
-                </div>
-                <div class="kp-plochy-picker-grid" id="kp-plochy-picker-grid" style="display:none;"></div>
-                <div class="kp-plochy-count" id="kp-plochy-count"></div>
-                <div class="kp-tlac-btns">
-                    <button type="button" class="kp-tlac-cancel" id="kp-plochy-cancel">Zrušiť</button>
-                    <button type="button" class="kp-tlac-confirm" id="kp-plochy-ok">Potvrdiť</button>
-                </div>
-            </div>
-        </div>
         <?php
     }
 
@@ -581,14 +532,6 @@ class KASS_Vylep_Public {
         $platba_skr = array( 'Faktúra' => 'FA', 'Zadarmo' => 'Z', 'Hotovosť' => 'H', 'Karta' => 'K' );
         $platba_label = isset( $platba_skr[ $platba ] ) ? $platba_skr[ $platba ] : 'Z';
         $current_fmt = $v->format ?? 'A3';
-        $orient = ( ( $v->orientacia ?? 'v' ) === 's' ) ? 's' : 'v';
-        $orient_tit = $orient === 's' ? 'Na šírku' : 'Na výšku';
-
-        $plochy_sposob = $v->plochy_sposob ?? 'vsetky';
-        if ( ! in_array( $plochy_sposob, array( 'vsetky', 'top10', 'top15', 'top20', 'vyber' ), true ) ) {
-            $plochy_sposob = 'vsetky';
-        }
-        $plochy_vyber = esc_attr( $v->plochy_vyber ?? '' );
 
         $f2 = function( $n ) { return $n > 0 ? number_format( $n, 2, ',', ' ' ) . ' €' : '—'; };
         $fakt_url = admin_url( 'admin.php?page=kass-faktura&vylep=' . $id );
@@ -611,8 +554,6 @@ class KASS_Vylep_Public {
         <input type=\"hidden\" class=\"kp-format\" name=\"format\" value=\"$current_fmt\">
         <div class=\"kp-fmt-drop\"></div>
       </div>
-      <button type=\"button\" class=\"kp-orient-btn\" data-val=\"$orient\" title=\"$orient_tit — klik pre zmenu\"></button>
-      <input type=\"hidden\" class=\"kp-orient\" name=\"orientacia\" value=\"$orient\">
     </div>
   </td>
   <td>
@@ -627,16 +568,7 @@ class KASS_Vylep_Public {
   <td class=\"kp-date-cell\"><span class=\"kp-date-txt kp-od-txt\"></span><input type=\"date\" class=\"kp-date-real kp-od\" name=\"datum_od\" value=\"$datum_od\"></td>
   <td class=\"kp-date-cell\"><span class=\"kp-date-txt kp-do-txt\"></span><input type=\"date\" class=\"kp-date-real kp-do\" name=\"datum_do\" value=\"$datum_do\"></td>
   <td><input type=\"number\" class=\"kp-inp kp-tyzdne\" name=\"tyzdne\" value=\"$tyzdne\" min=\"1\" max=\"20\"></td>
-  <td>
-    <div class=\"kp-kusy-wrap\">
-      <button type=\"button\" class=\"kp-kusy-btn\" title=\"Kusy a plochy\">$kusy</button>
-      <input type=\"hidden\" class=\"kp-kusy\" name=\"kusy\" value=\"$kusy\">
-      <div class=\"kp-plochy-wrap\">
-        <input type=\"hidden\" class=\"kp-plochy-sposob\" name=\"plochy_sposob\" value=\"$plochy_sposob\">
-        <input type=\"hidden\" class=\"kp-plochy-vyber\" name=\"plochy_vyber\" value=\"$plochy_vyber\">
-      </div>
-    </div>
-  </td>
+  <td><input type=\"number\" class=\"kp-inp kp-kusy\" name=\"kusy\" value=\"" . ( $kusy > 0 ? $kusy : '' ) . "\" placeholder=\"ks\" min=\"0\" max=\"999\"></td>
   <td class=\"kp-calc\"><span class=\"kp-cena-val\">" . ( $cena > 0 ? number_format( $cena, 2, ',', ' ' ) . ' €' : '—' ) . "</span><input type=\"hidden\" class=\"kp-cena\" name=\"cennik_cena\" value=\"$cena\"></td>
   <td class=\"kp-calc kp-bold\"><span class=\"kp-vylep-val\">" . $f2( $vylep_s ) . "</span></td>
   <td><input type=\"text\" class=\"kp-inp kp-tlac\" name=\"tlac\" value=\"" . ( $tlac > 0 ? number_format( $tlac, 2, ',', ' ' ) . ' €' : '' ) . "\" placeholder=\"0\"><input type=\"hidden\" class=\"kp-tlac-bez\" value=\"$tlac_bez\"><input type=\"hidden\" class=\"kp-tlac-riadky\" value=\"$tlac_riad\"></td>

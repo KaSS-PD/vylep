@@ -101,7 +101,7 @@ window.KASSVylep = { ajax: '<?php echo esc_url( admin_url( 'admin-ajax.php' ) );
         );
         add_submenu_page( 'kass-vylep', 'Odberatelia', 'Odberatelia', self::CAP, 'kass-vylep', array( $this, 'page_organizacie' ) );
         add_submenu_page( 'kass-vylep', 'Cenník', 'Cenník', self::CAP, 'kass-cennik', array( $this, 'page_cennik' ) );
-        add_submenu_page( 'kass-vylep', 'Plochy', 'Plochy', self::CAP, 'kass-plochy', array( $this, 'page_plochy' ) );
+        // Stránka Plochy sa od 1.9.0 v menu neukazuje (zobrazenie plôch sa zrušilo); nastavenia plôch ostali v databáze.
         // Skryté stránky — zaregistrované ale nezobrazené v menu
         add_submenu_page( null, 'Odberatelia', '', self::CAP, 'kass-organizacie', array( $this, 'page_organizacie' ) );
         add_submenu_page( null, 'Podklad k faktúre', '', self::CAP, 'kass-faktura', array( $this, 'page_faktura' ) );
