@@ -5,6 +5,8 @@ class KASS_Vylep_Public {
 
     /** Koľko najnovších riadkov sa vykreslí okamžite (zvyšok sa dopĺňa na pozadí). */
     const RIADKOV_HNED = 30;
+    /** Súčty pre riadok Spolu – rovnako ako recalcTotals() v table.js, aby boli vidno hneď pri načítaní */
+    private $sums = array( 'vylep' => 0, 'tlac' => 0, 'ine' => 0, 'hot' => 0, 'fak' => 0, 'zad' => 0, 'kar' => 0 );
 
     public function hooks() {
         add_shortcode( 'kass_plagat', array( $this, 'shortcode' ) );
@@ -395,18 +397,48 @@ class KASS_Vylep_Public {
                             <td class="kp-edge"></td>
                             <td colspan="4" class="kp-sum-add"><button class="kp-btn-add" id="kp-add-row" type="button">+ Pridať riadok</button></td>
                             <td colspan="6" class="kp-sum-label">Spolu:</td>
-                            <td class="kp-sum" id="kp-sum-vylep">—</td>
-                            <td class="kp-sum" id="kp-sum-tlac">—</td>
-                            <td class="kp-sum" id="kp-sum-ine">—</td>
-                            <td class="kp-sum" id="kp-sum-hot">—</td>
-                            <td class="kp-sum" id="kp-sum-fak">—</td>
-                            <td class="kp-sum" id="kp-sum-zad">—</td>
-                            <td class="kp-sum" id="kp-sum-kar">—</td>
+                            <td class="kp-sum" id="kp-sum-vylep"><?php echo esc_html( ( $this->sums['vylep'] > 0 ? number_format( $this->sums['vylep'], 2, ',', '' ) . ' €' : '—' ) ); ?></td>
+                            <td class="kp-sum" id="kp-sum-tlac"><?php echo esc_html( ( $this->sums['tlac'] > 0 ? number_format( $this->sums['tlac'], 2, ',', '' ) . ' €' : '—' ) ); ?></td>
+                            <td class="kp-sum" id="kp-sum-ine"><?php echo esc_html( ( $this->sums['ine'] > 0 ? number_format( $this->sums['ine'], 2, ',', '' ) . ' €' : '—' ) ); ?></td>
+                            <td class="kp-sum" id="kp-sum-hot"><?php echo esc_html( ( $this->sums['hot'] > 0 ? number_format( $this->sums['hot'], 2, ',', '' ) . ' €' : '—' ) ); ?></td>
+                            <td class="kp-sum" id="kp-sum-fak"><?php echo esc_html( ( $this->sums['fak'] > 0 ? number_format( $this->sums['fak'], 2, ',', '' ) . ' €' : '—' ) ); ?></td>
+                            <td class="kp-sum" id="kp-sum-zad"><?php echo esc_html( ( $this->sums['zad'] > 0 ? number_format( $this->sums['zad'], 2, ',', '' ) . ' €' : '—' ) ); ?></td>
+                            <td class="kp-sum" id="kp-sum-kar"><?php echo esc_html( ( $this->sums['kar'] > 0 ? number_format( $this->sums['kar'], 2, ',', '' ) . ' €' : '—' ) ); ?></td>
                             <td></td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
+            <script>
+            /* Hneď po vykreslení tabuľky (ešte pred načítaním skriptov): prázdny prvý stĺpec dostane šírku
+               pásu bočného posuvníka vpravo a názvy stĺpcov šírky stĺpcov – nič sa potom neposúva. */
+            window.kpEdgeFix = function () {
+                var main = document.getElementById('kp-table'), tw = main && main.parentNode;
+                if (!tw) { return; }
+                var tcs = getComputedStyle(tw);
+                var gut = Math.max(0, tw.offsetWidth - tw.clientWidth - parseFloat(tcs.borderLeftWidth) - parseFloat(tcs.borderRightWidth));
+                var edge = main.querySelector('thead th.kp-th-edge'), rs = document.documentElement.style;
+                // tabuľka na 100 % šírky stĺpce pomerne natiahne – šírku prázdneho stĺpca o to zmenšíme
+                for (var k = 0; k < 3 && edge; k++) {
+                    var cur = gut ? (parseFloat(rs.getPropertyValue('--kp-gut')) || gut) : 0;
+                    rs.setProperty('--kp-gut', cur + 'px');
+                    var act = edge.getBoundingClientRect().width;
+                    if (!gut || !act || Math.abs(act - gut) < 0.5) { break; }
+                    rs.setProperty('--kp-gut', (cur * gut / act) + 'px');
+                }
+            };
+            (function () {
+                window.kpEdgeFix();
+                var main = document.getElementById('kp-table'), head = document.getElementById('kp-head-table');
+                if (!main || !head) { return; }
+                var src = main.querySelectorAll('thead th'), dst = head.querySelectorAll('thead th');
+                head.style.width = main.offsetWidth + 'px';
+                for (var i = 0; i < src.length && i < dst.length; i++) {
+                    var w = src[i].offsetWidth + 'px';
+                    dst[i].style.width = w; dst[i].style.minWidth = w; dst[i].style.maxWidth = w;
+                }
+            })();
+            </script>
 
             </div><!-- .kp-body -->
 
@@ -585,7 +617,43 @@ class KASS_Vylep_Public {
         $platba_label = isset( $platba_skr[ $platba ] ) ? $platba_skr[ $platba ] : 'Z';
         $current_fmt = $v->format ?? 'A3';
 
-        $f2 = function( $n ) { return $n > 0 ? number_format( $n, 2, ',', ' ' ) . ' €' : '—'; };
+        $f2 = function( $n ) { return $n > 0 ? number_format( $n, 2, ',', '' ) . ' €' : '—'; };
+
+        // Zobrazenie hneď od servera rovnaké, ako ho po načítaní prepočíta table.js (recalcRowVal):
+        // cenník s DPH podľa formátu a týždňov, sumy z neho – aby čísla pri načítaní neposkočili.
+        // Len na zobrazenie; uložené hodnoty (cennik_cena, vylep_suma) sa nemenia.
+        static $mx = null;
+        if ( $mx === null ) { $m = KASS_Vylep_Cennik::get_js_matrix(); $mx = isset( $m['vylep'] ) ? $m['vylep'] : array(); }
+        $d_cena = 0; $d_vylep = 0;
+        if ( $tyzdne >= 1 && isset( $mx[ $current_fmt ] ) ) {
+            for ( $t_left = $tyzdne; $t_left > 0; $t_left -= 5 ) {
+                $t = min( 5, $t_left );
+                $d_cena += isset( $mx[ $current_fmt ][ $t ]['s'] ) ? (float) $mx[ $current_fmt ][ $t ]['s'] : 0;
+            }
+            $d_vylep = $d_cena * $kusy;
+        }
+        $d_spolu = $d_vylep + $tlac + $ine;
+        // Súčty (table.js berie pri 0 týždňoch 1 týždeň)
+        $s_cena = 0;
+        if ( isset( $mx[ $current_fmt ] ) ) {
+            for ( $t_left = max( 1, $tyzdne ); $t_left > 0; $t_left -= 5 ) {
+                $t = min( 5, $t_left );
+                $s_cena += isset( $mx[ $current_fmt ][ $t ]['s'] ) ? (float) $mx[ $current_fmt ][ $t ]['s'] : 0;
+            }
+        }
+        $s_spolu = $s_cena * $kusy + $tlac + $ine;
+        $this->sums['vylep'] += $s_cena * $kusy; $this->sums['tlac'] += $tlac; $this->sums['ine'] += $ine;
+        $s_key = $platba === 'Hotovosť' ? 'hot' : ( $platba === 'Faktúra' ? 'fak' : ( $platba === 'Karta' ? 'kar' : 'zad' ) );
+        $this->sums[ $s_key ] += $s_spolu;
+        $pr = function( $txt ) { return $txt === '—' ? ' kp-prazdne' : ''; };
+        $d_tyz   = $tyzdne >= 1;
+        $d_sum   = function( $p ) use ( $platba, $d_spolu, $f2, $d_tyz ) { return $d_tyz ? $f2( $platba === $p ? $d_spolu : 0 ) : '—'; };
+        $d_date  = function( $iso ) {
+            $p = explode( '-', (string) $iso );
+            return count( $p ) >= 3 ? '<span class="kp-date-txt %s">' . esc_html( $p[2] . '.' . $p[1] . '.' ) . '</span>' : '<span class="kp-date-txt kp-date-empty %s">&#128197;</span>';
+        };
+        $d_od = sprintf( $d_date( $datum_od ), 'kp-od-txt' );
+        $d_do = sprintf( $d_date( $datum_do ), 'kp-do-txt' );
         $fakt_url = admin_url( 'admin.php?page=kass-faktura&vylep=' . $id );
 
         $mes_od = $datum_od ? (int) date('n', strtotime($datum_od)) : 0;
@@ -619,17 +687,17 @@ class KASS_Vylep_Public {
     </div>
   </td>
   <td><input type=\"text\" class=\"kp-inp kp-akcia\" name=\"nazov_akcie\" value=\"$akcia\" placeholder=\"Názov akcie\"></td>
-  <td class=\"kp-date-cell\"><span class=\"kp-date-part\"><span class=\"kp-date-txt kp-od-txt\"></span><input type=\"date\" class=\"kp-date-real kp-od\" name=\"datum_od\" value=\"$datum_od\"></span><span class=\"kp-date-sep\">-</span><span class=\"kp-date-part\"><span class=\"kp-date-txt kp-do-txt\"></span><input type=\"date\" class=\"kp-date-real kp-do\" name=\"datum_do\" value=\"$datum_do\"></span></td>
+  <td class=\"kp-date-cell\"><span class=\"kp-date-part\">$d_od<input type=\"date\" class=\"kp-date-real kp-od\" name=\"datum_od\" value=\"$datum_od\"></span><span class=\"kp-date-sep\">-</span><span class=\"kp-date-part\">$d_do<input type=\"date\" class=\"kp-date-real kp-do\" name=\"datum_do\" value=\"$datum_do\"></span></td>
   <td class=\"kp-tyz-cell\"><label class=\"kp-tyz-wrap\"><input type=\"number\" class=\"kp-inp kp-tyzdne\" name=\"tyzdne\" value=\"$tyzdne\" min=\"1\" max=\"20\"><span class=\"kp-tyz-t\">T</span></label></td>
   <td><input type=\"number\" class=\"kp-inp kp-kusy\" name=\"kusy\" value=\"" . ( $kusy > 0 ? $kusy : '' ) . "\" placeholder=\"ks\" min=\"0\" max=\"999\"></td>
-  <td class=\"kp-calc\"><span class=\"kp-cena-val\">" . ( $cena > 0 ? number_format( $cena, 2, ',', ' ' ) . ' €' : '—' ) . "</span><input type=\"hidden\" class=\"kp-cena\" name=\"cennik_cena\" value=\"$cena\"></td>
-  <td class=\"kp-calc kp-bold\"><span class=\"kp-vylep-val\">" . $f2( $vylep_s ) . "</span></td>
+  <td class=\"kp-calc\"><span class=\"kp-cena-val" . $pr( $v_cena = ( $d_cena > 0 ? number_format( $d_cena, 2, ',', '' ) . ' €' : '—' ) ) . "\">" . $v_cena . "</span><input type=\"hidden\" class=\"kp-cena\" name=\"cennik_cena\" value=\"$cena\"></td>
+  <td class=\"kp-calc kp-bold\"><span class=\"kp-vylep-val" . $pr( $v_vylep = ( $d_tyz ? $f2( $d_vylep ) : '—' ) ) . "\">" . $v_vylep . "</span></td>
   <td><input type=\"text\" class=\"kp-inp kp-tlac\" name=\"tlac\" value=\"" . ( $tlac > 0 ? number_format( $tlac, 2, ',', ' ' ) . ' €' : '' ) . "\" placeholder=\"0\"><input type=\"hidden\" class=\"kp-tlac-bez\" value=\"$tlac_bez\"><input type=\"hidden\" class=\"kp-tlac-riadky\" value=\"$tlac_riad\"></td>
   <td><input type=\"text\" class=\"kp-inp kp-ine\" name=\"ine\" value=\"" . ( $ine > 0 ? number_format( $ine, 2, ',', ' ' ) . ' €' : '' ) . "\" placeholder=\"0\"></td>
-  <td class=\"kp-calc\"><span class=\"kp-hot-val\">" . $f2( $hot ) . "</span></td>
-  <td class=\"kp-calc\"><span class=\"kp-fak-val\">" . $f2( $fak ) . "</span></td>
-  <td class=\"kp-calc\"><span class=\"kp-zad-val\">" . $f2( $zad ) . "</span></td>
-  <td class=\"kp-calc\"><span class=\"kp-kar-val\">" . $f2( $kar ) . "</span></td>
+  <td class=\"kp-calc\"><span class=\"kp-hot-val" . $pr( $v_hot = $d_sum( 'Hotovosť' ) ) . "\">" . $v_hot . "</span></td>
+  <td class=\"kp-calc\"><span class=\"kp-fak-val" . $pr( $v_fak = $d_sum( 'Faktúra' ) ) . "\">" . $v_fak . "</span></td>
+  <td class=\"kp-calc\"><span class=\"kp-zad-val" . $pr( $v_zad = $d_sum( 'Zadarmo' ) ) . "\">" . $v_zad . "</span></td>
+  <td class=\"kp-calc\"><span class=\"kp-kar-val" . $pr( $v_kar = $d_sum( 'Karta' ) ) . "\">" . $v_kar . "</span></td>
   <td class=\"kp-actions\">
     <button type=\"button\" class=\"kp-btn-save\" title=\"Uložiť\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z\"/><polyline points=\"17 21 17 13 7 13 7 21\"/><polyline points=\"7 3 7 8 15 8\"/></svg></button>
     <a href=\"" . esc_url( $fakt_url ) . "\" target=\"_blank\" class=\"kp-btn-fakt\" title=\"Podklad k faktúre\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"6 9 6 2 18 2 18 9\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\"/></svg></a>

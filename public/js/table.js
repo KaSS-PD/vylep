@@ -1053,24 +1053,8 @@
                 if (rh) { document.documentElement.style.setProperty('--kp-row-h', rh + 'px'); }
                 main.classList.add('kp-fixh');
             }
-            // Prázdny prvý stĺpec (kp-edge) má šírku pásu bočného posuvníka vpravo – vľavo aj vpravo rovnaká medzera
-            var tw = main.closest('.kp-table-wrap');
-            if (tw) {
-                var tcs = getComputedStyle(tw);
-                var gut = tw.offsetWidth - tw.clientWidth - parseFloat(tcs.borderLeftWidth) - parseFloat(tcs.borderRightWidth);
-                gut = Math.max(0, gut);
-                // tabuľka na 100 % šírky stĺpce pomerne natiahne – šírku prázdneho stĺpca o to zmenšíme
-                var edge = main.querySelector('thead th.kp-th-edge');
-                var rs = document.documentElement.style;
-                for (var k = 0; k < 3 && edge; k++) {
-                    var cur = parseFloat(rs.getPropertyValue('--kp-gut')) || gut;
-                    if (!gut) { cur = 0; }
-                    rs.setProperty('--kp-gut', cur + 'px');
-                    var act = edge.getBoundingClientRect().width;
-                    if (!gut || !act || Math.abs(act - gut) < 0.5) { break; }
-                    rs.setProperty('--kp-gut', (cur * gut / act) + 'px');
-                }
-            }
+            // Prázdny prvý stĺpec (kp-edge) – šírku nastaví kpEdgeFix (vložený hneď za tabuľkou v class-kass-public.php)
+            if (window.kpEdgeFix) { window.kpEdgeFix(); }
             var src = main.querySelectorAll('thead th');
             var dst = head.querySelectorAll('thead th');
             head.style.width = main.offsetWidth + 'px';
