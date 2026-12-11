@@ -211,6 +211,13 @@ body.kp-scroll-lock {
     border-radius: 7px; padding: 7px 14px; font-size: 13px; cursor: pointer; color: #e5e7eb; font-weight: 600;
 }
 .kp-btn-print:hover { background: rgba(255,255,255,.18); }
+/* Výlep a Tlačiť v hornej lište: len ikonka bez rámčeka (ako ikonky v stĺpci Akcie) */
+.kp-btn-ico {
+    border: none; background: none; cursor: pointer; padding: 6px; border-radius: 6px; line-height: 0;
+    display: inline-flex; align-items: center; justify-content: center; color: rgba(255,255,255,.6);
+}
+.kp-btn-ico svg { display: block; width: 18px; height: 18px; }
+.kp-btn-ico:hover { color: #fff; background: rgba(255,255,255,.1); }
 .kp-status { font-size: 12px; font-weight: 600; }
 .kp-ok  { color: #4ade80; }
 .kp-err { color: #f87171; }
