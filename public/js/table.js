@@ -108,6 +108,21 @@
         else     { $txt.html('&#128197;').addClass('kp-date-empty'); }
     }
 
+    // Slovenské názvy dní a mesiacov pre kalendárik
+    var FP_SK = {
+        firstDayOfWeek: 1,
+        weekdays: {
+            shorthand: ['Ne', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So'],
+            longhand:  ['Nedeľa', 'Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota']
+        },
+        months: {
+            shorthand: ['Jan', 'Feb', 'Mar', 'Apr', 'Máj', 'Jún', 'Júl', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'],
+            longhand:  ['Január', 'Február', 'Marec', 'Apríl', 'Máj', 'Jún', 'Júl', 'August', 'September', 'Október', 'November', 'December']
+        },
+        rangeSeparator: ' do ',
+        time_24hr: true
+    };
+
     // Flatpickr sa vytvára až pri prvom kliknutí na dátum (nie pre každý z ~500 dátumov pri načítaní —
     // každá inštancia totiž vytvorí celý kalendár v DOM).
     function initDateShort($tr) {
@@ -132,9 +147,9 @@
                         clickOpens:  false,
                         allowInput:  false,
                         appendTo:    document.body,
-                        positionElement: $inp.closest('td')[0],   // na stred stĺpca OD - DO
+                        positionElement: $txt[0],   // na stred kliknutého dátumu
                         position:    'below center',
-                        locale:      { firstDayOfWeek: 1 },
+                        locale:      FP_SK,
                         disable:     [ function(date) { return date.getDay() !== 2; } ],   // OD aj DO len utorky
                         onChange: function(selectedDates, dateStr) {
                             if (!selectedDates.length) { return; }
