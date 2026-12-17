@@ -39,6 +39,9 @@ class KASS_Vylep_Admin {
 <link rel="stylesheet" href="<?php echo esc_url( $css_url ); ?>">
 <style>
 body { margin:0; padding:0; background:#2a2a2a; font-family:Arial,Helvetica,sans-serif; }
+/* bez viditeľného posuvníka (rolovanie funguje ďalej) */
+html, body { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 h1.wp-heading-inline { display:none !important; }
 .kass-faktura-wrap { background:#2a2a2a !important; padding: 12px 16px !important; margin: 0 !important; }
 
