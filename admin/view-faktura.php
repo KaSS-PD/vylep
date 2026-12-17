@@ -139,8 +139,6 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
             <?php endforeach; ?>
         </select>
     <button type="button" class="button" id="fakt-pridat">+ Pridať položku</button>
-</div>
-<div class="fakt-tb-row">
     <span class="fakt-zaznam">
             <select id="fakt-rok" title="Rok výlepu v tabuľke" aria-label="Rok výlepu v tabuľke">
                 <?php foreach ( array_keys( $zoznam_js ) as $r ) : ?>
