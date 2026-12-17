@@ -408,7 +408,11 @@
             $('#fakt-cislo').val('').blur(); $('#fakt-cisla').hide();
         }
         $('#fakt-rok').on('change', naplnDatalist);
-        $('#fakt-pridat-cislo').on('click', pridajPodlaCisla);
+        // Jedno tlačidlo Pridať: s číslom riadku pridá ten výlep, bez čísla prázdnu položku
+        $('#fakt-pridat-cislo').on('click', function () {
+            if ($.trim($('#fakt-cislo').val()) === '') { $('#fakt-cisla').hide(); $('#fakt-cislo-info').text(''); addRow(); return; }
+            pridajPodlaCisla();
+        });
         $('#fakt-cislo').on('keydown', function (e) {
             if (e.which === 13) { e.preventDefault(); $('#fakt-cisla').hide(); pridajPodlaCisla(); }
             if (e.which === 27) { $('#fakt-cisla').hide(); }
