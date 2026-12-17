@@ -142,13 +142,11 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
 </div>
 <div class="fakt-tb-row">
     <span class="fakt-zaznam">
-        <label>Výlep z tabuľky – rok:
-            <select id="fakt-rok">
+            <select id="fakt-rok" title="Rok výlepu v tabuľke" aria-label="Rok výlepu v tabuľke">
                 <?php foreach ( array_keys( $zoznam_js ) as $r ) : ?>
                     <option value="<?php echo (int) $r; ?>" <?php selected( (int) $rok_init, (int) $r ); ?>><?php echo (int) $r; ?></option>
                 <?php endforeach; ?>
             </select>
-        </label>
         <label>č. riadku:
             <input type="number" id="fakt-cislo" min="1" style="width:70px;" list="fakt-cisla">
         </label>
