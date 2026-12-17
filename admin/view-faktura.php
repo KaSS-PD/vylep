@@ -111,6 +111,7 @@ $zoznam_js = array();
 $roky = array();
 foreach ( KASS_Vylep_DB::get_vylepy() as $v ) {
     $rok = (int) substr( (string) $v->datum_od, 0, 4 );
+    if ( $rok < 1 ) { continue; } // výlep bez dátumu – žiadny „rok 0“ vo výbere
     if ( ! isset( $zoznam_js[ $rok ] ) ) { $zoznam_js[ $rok ] = array(); }
     $zoznam_js[ $rok ][] = array(
         'id'    => (int) $v->id,
