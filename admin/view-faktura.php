@@ -129,6 +129,8 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
 <h1 class="kass-noprint" style="<?php echo ! empty( $_GET['embed'] ) ? 'display:none;' : ''; ?>">Podklad k fakturácii</h1>
 
 <div class="kass-fakt-toolbar kass-noprint">
+<div class="fakt-tb-rows">
+<div class="fakt-tb-row">
     <label>Odberateľ:
         <select id="fakt-org">
             <option value="0">— vyber —</option>
@@ -138,6 +140,8 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
         </select>
     </label>
     <button type="button" class="button" id="fakt-pridat">+ Pridať položku</button>
+</div>
+<div class="fakt-tb-row">
     <span class="fakt-zaznam">
         <label>Výlep z tabuľky – rok:
             <select id="fakt-rok">
@@ -153,8 +157,10 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
         <button type="button" class="button" id="fakt-pridat-cislo">+ Pridať výlep č.</button>
         <span id="fakt-cislo-info" class="description"></span>
     </span>
-    <button type="button" class="button button-primary" onclick="window.print()">🖨 Tlačiť / uložiť PDF</button>
-    <span class="description">Vyber odberateľa — údaje sa načítajú. Potom doplň položky a vytlač.</span>
+</div>
+<div class="fakt-tb-row"><span class="description">Vyber odberateľa — údaje sa načítajú. Potom doplň položky a vytlač.</span></div>
+</div>
+    <button type="button" class="fakt-tlac-btn" onclick="window.print()" title="Tlačiť / uložiť PDF" aria-label="Tlačiť / uložiť PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
 </div>
 
 <div class="kass-a4 fa4" id="fakt-doc">
