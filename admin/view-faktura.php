@@ -131,7 +131,8 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
 <div class="kass-fakt-toolbar kass-noprint">
 <div class="fakt-tb-rows">
 <div class="fakt-tb-row">
-        <select id="fakt-org" title="Odberateľ" aria-label="Odberateľ">
+        <!-- Výber odberateľa sa neukazuje (od 1.10.58) – odberateľ sa doplní sám podľa výlepu -->
+        <select id="fakt-org" title="Odberateľ" aria-label="Odberateľ" style="display:none;">
             <option value="0">— vyber odberateľa —</option>
             <?php foreach ( $organizacie as $o ) : ?>
                 <option value="<?php echo (int) $o->id; ?>" <?php selected( $predvybrany_org === (int) $o->id ); ?>><?php echo esc_html( $o->nazov ); ?></option>
