@@ -990,6 +990,14 @@
             $('#kp-fakt-modal').addClass('open');
             $('body').css('overflow', 'hidden');
         });
+        // Podklad k faktúre sa v okne vytlačil → ikonka v riadku zozelenie, bublina „FA vystavená …“
+        window.addEventListener('message', function (e) {
+            if (e.origin !== window.location.origin || !e.data || !e.data.kassFaVytlacena) { return; }
+            var d = e.data.kassFaVytlacena;
+            (d.ids || []).forEach(function (id) {
+                $tbody.find('tr[data-id="' + parseInt(id, 10) + '"] .kp-btn-fakt').addClass('kp-fa-ok').attr('title', d.text || 'FA vystavená');
+            });
+        });
         $('#kp-modal-close-btn').on('click', function () {
             $('#kp-fakt-modal').removeClass('open');
             $('#kp-fakt-iframe').attr('src', 'about:blank');

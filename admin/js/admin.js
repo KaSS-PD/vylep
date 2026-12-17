@@ -97,6 +97,7 @@
             data = data || {};
             rows.push({
                 id: rid++,
+                vid: data.vid || 0, // id výlepu v tabuľke (kvôli zápisu, že sa podklad vytlačil)
                 popis: data.popis || 'Výlep',
                 fmt:   data.fmt   || 'A3',
                 oi:    (data.oi != null) ? data.oi : 0,
@@ -416,6 +417,21 @@
         } else {
             addRow({ blank: true });
         }
+
+        // Pri tlači (tlačidlo aj Ctrl/Cmd+P) zapíš k výlepom v podklade dátum – ikonka v tabuľke zozelenie
+        var poslTlac = 0;
+        window.addEventListener('beforeprint', function () {
+            var now = Date.now();
+            if (now - poslTlac < 3000) { return; }
+            poslTlac = now;
+            var ids = [];
+            rows.forEach(function (r) { if (r.vid && ids.indexOf(r.vid) < 0) { ids.push(r.vid); } });
+            if (!ids.length || !window.KASSVylep) { return; }
+            $.post(window.KASSVylep.ajax, { action: 'kass_fa_vytlacena', nonce: window.KASSVylep.nonce, ids: ids }, function (res) {
+                if (!res || !res.success) { return; }
+                try { if (window.parent && window.parent !== window) { window.parent.postMessage({ kassFaVytlacena: res.data }, window.location.origin); } } catch (e) {}
+            });
+        });
     }
 
     $(function () {
