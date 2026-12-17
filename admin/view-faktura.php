@@ -138,18 +138,16 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
                 <option value="<?php echo (int) $o->id; ?>" <?php selected( $predvybrany_org === (int) $o->id ); ?>><?php echo esc_html( $o->nazov ); ?></option>
             <?php endforeach; ?>
         </select>
-    <button type="button" class="button" id="fakt-pridat">+ Pridať položku</button>
     <span class="fakt-zaznam">
             <select id="fakt-rok" title="Rok výlepu v tabuľke" aria-label="Rok výlepu v tabuľke">
                 <?php foreach ( array_keys( $zoznam_js ) as $r ) : ?>
                     <option value="<?php echo (int) $r; ?>" <?php selected( (int) $rok_init, (int) $r ); ?>><?php echo (int) $r; ?></option>
                 <?php endforeach; ?>
             </select>
-        <label>č. riadku:
-            <input type="number" id="fakt-cislo" min="1" style="width:70px;" list="fakt-cisla">
-        </label>
+            <input type="number" id="fakt-cislo" min="1" style="width:90px;" list="fakt-cisla" placeholder="č. riadku" aria-label="č. riadku">
         <datalist id="fakt-cisla"></datalist>
         <button type="button" class="button" id="fakt-pridat-cislo">+ Pridať výlep č.</button>
+        <button type="button" class="button" id="fakt-pridat">+ Pridať položku</button>
         <span id="fakt-cislo-info" class="description"></span>
     </span>
 </div>

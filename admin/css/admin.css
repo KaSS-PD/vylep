@@ -38,7 +38,8 @@
 .kass-fakt-toolbar .fakt-tb-row { flex-wrap: nowrap; }
 .kass-fakt-toolbar .fakt-zaznam { flex-wrap: nowrap !important; }
 .kass-fakt-toolbar #fakt-pridat, .kass-fakt-toolbar #fakt-pridat-cislo { height: 34px; min-height: 34px; line-height: 32px; padding: 0 14px; font-size: 14px !important; white-space: nowrap; }
-.kass-fakt-toolbar #fakt-cislo { height: 34px; min-height: 34px; font-size: 14px; }
+.kass-fakt-toolbar #fakt-cislo { height: 34px; min-height: 34px; font-size: 14px; padding: 0 10px; }
+.kass-fakt-toolbar #fakt-cislo::placeholder { color: rgba(255,255,255,.35); opacity: 1; }
 .kass-fakt-toolbar .fakt-zaznam label { white-space: nowrap; }
 .fakt-tb-akcie { flex: none; align-self: flex-start; display: flex; gap: 6px; }
 .fakt-tlac-btn, .fakt-zavriet-btn { width: 34px; height: 34px; padding: 7px; display: flex; align-items: center; justify-content: center;
