@@ -571,9 +571,6 @@ class KASS_Vylep_Public {
         <!-- Faktura modal -->
         <div class="kp-modal-overlay" id="kp-fakt-modal">
             <div class="kp-modal-box">
-                <div class="kp-modal-bar">
-                    <button class="kp-modal-close" id="kp-modal-close-btn">✕</button>
-                </div>
                 <iframe class="kp-modal-iframe" id="kp-fakt-iframe" src="about:blank"></iframe>
             </div>
         </div>
