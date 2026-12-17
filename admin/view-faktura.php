@@ -144,8 +144,10 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
                     <option value="<?php echo (int) $r; ?>" <?php selected( (int) $rok_init, (int) $r ); ?>><?php echo (int) $r; ?></option>
                 <?php endforeach; ?>
             </select>
-            <input type="number" id="fakt-cislo" min="1" style="width:90px;" list="fakt-cisla" placeholder="č. riadku" aria-label="č. riadku">
-        <datalist id="fakt-cisla"></datalist>
+            <span class="fakt-cislo-wrap">
+                <input type="text" inputmode="numeric" autocomplete="off" id="fakt-cislo" style="width:90px;" placeholder="č. riadku" aria-label="č. riadku">
+                <div class="fakt-cislo-drop" id="fakt-cisla" style="display:none;"></div>
+            </span>
         <button type="button" class="button" id="fakt-pridat-cislo">+ Pridať výlep č.</button>
         <button type="button" class="button" id="fakt-pridat">+ Pridať položku</button>
         <span id="fakt-cislo-info" class="description"></span>
