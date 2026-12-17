@@ -648,6 +648,9 @@ class KASS_Vylep_Public {
         $d_od = sprintf( $d_date( $datum_od ), 'kp-od-txt' );
         $d_do = sprintf( $d_date( $datum_do ), 'kp-do-txt' );
         $fakt_url = admin_url( 'admin.php?page=kass-faktura&vylep=' . $id );
+        $fa_txt   = ! empty( $v->fa_vytlacena ) ? KASS_Vylep_DB::fa_text( $v->fa_vytlacena ) : '';
+        $fa_cls   = $fa_txt ? ' kp-fa-ok' : '';
+        $fa_title = esc_attr( $fa_txt ? $fa_txt : 'Podklad k faktúre' );
 
         $mes_od = $datum_od ? (int) date('n', strtotime($datum_od)) : 0;
         $html = "
@@ -693,7 +696,7 @@ class KASS_Vylep_Public {
   <td class=\"kp-calc\"><span class=\"kp-kar-val" . $pr( $v_kar = $d_sum( 'Karta' ) ) . "\">" . $v_kar . "</span></td>
   <td class=\"kp-actions\">
     <button type=\"button\" class=\"kp-btn-save\" title=\"Uložiť\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z\"/><polyline points=\"17 21 17 13 7 13 7 21\"/><polyline points=\"7 3 7 8 15 8\"/></svg></button>
-    <a href=\"" . esc_url( $fakt_url ) . "\" target=\"_blank\" class=\"kp-btn-fakt\" title=\"Podklad k faktúre\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"6 9 6 2 18 2 18 9\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\"/></svg></a>
+    <a href=\"" . esc_url( $fakt_url ) . "\" target=\"_blank\" class=\"kp-btn-fakt$fa_cls\" title=\"$fa_title\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"6 9 6 2 18 2 18 9\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\"/></svg></a>
     <button type=\"button\" class=\"kp-btn-del\" title=\"Zmazať\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"3 6 5 6 21 6\"/><path d=\"M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2\"/></svg></button>
   </td>
 </tr>";

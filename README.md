@@ -17,6 +17,8 @@ Pri aktivácii sa automaticky vytvoria databázové tabuľky a naplní sa výcho
 
 **Evidencia výlepov** – zoznam všetkých výlepov po rokoch, ako v pôvodnom exceli. Pri každom zázname je odkaz na úpravu, generovanie faktúry a zmazanie. Pri pridávaní výlepu sa dátum automaticky zarovná na utorok a koniec výlepu sa vypočíta podľa počtu týždňov. Čísla riadkov idú vždy za sebou: keď prepíšeš číslo riadku (napr. na 5) a stlačíš Enter, riadok sa presunie na 5. miesto a ostatné sa posunú o jeden. Takto zmenené poradie sa uloží a ostane aj po obnovení stránky; kým poradie nikto nemenil, riadky sú zoradené podľa dátumu.
 
+**Podklad k faktúre z tabuľky** – ikonka tlačiarne v riadku otvorí podklad. Keď sa podklad vytlačí (alebo uloží ako PDF), ikonka v riadku zozelenie a bublina pri nej ukáže „FA vystavená“ s dátumom posledného vytlačenia.
+
 **Odberatelia** – databáza organizácií so všetkými fakturačnými údajmi (IČO, DIČ, IČ DPH, IBAN…). Pri tvorbe faktúry sa údaje načítajú automaticky.
 
 **Cenník** – upraviteľná matica cien za kus podľa formátu (A1–A4) a dĺžky výlepu (1–5 týždňov).

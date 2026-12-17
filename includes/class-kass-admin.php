@@ -17,6 +17,7 @@ class KASS_Vylep_Admin {
         add_action( 'admin_post_kass_save_cennik', array( $this, 'handle_save_cennik' ) );
         add_action( 'admin_post_kass_save_plochy', array( $this, 'handle_save_plochy' ) );
         add_action( 'wp_ajax_kass_cena',           array( $this, 'ajax_cena' ) );
+        add_action( 'wp_ajax_kass_fa_vytlacena',   array( $this, 'ajax_fa_vytlacena' ) );
     }
 
     /** Embed mode — vykreslí faktúru bez WP adminu. */
@@ -227,6 +228,16 @@ window.KASSVylep = { ajax: '<?php echo esc_url( admin_url( 'admin-ajax.php' ) );
         $format = sanitize_text_field( $_GET['format'] ?? 'A3' );
         $tyzdne = (int) ( $_GET['tyzdne'] ?? 1 );
         wp_send_json_success( array( 'cena' => KASS_Vylep_Cennik::cena( $kategoria, $format, $tyzdne ) ) );
+    }
+
+    /** AJAX: podklad k faktúre sa vytlačil – zapíše dátum k výlepom v podklade. */
+    public function ajax_fa_vytlacena() {
+        check_ajax_referer( 'kass_cena', 'nonce' );
+        if ( ! current_user_can( self::CAP ) ) { wp_send_json_error( 'Bez oprávnenia.' ); }
+        $ids  = isset( $_POST['ids'] ) ? array_map( 'intval', (array) $_POST['ids'] ) : array();
+        if ( ! $ids ) { wp_send_json_error( 'Žiadny výlep.' ); }
+        $kedy = KASS_Vylep_DB::oznac_fa_vytlacena( $ids );
+        wp_send_json_success( array( 'ids' => $ids, 'kedy' => $kedy, 'text' => KASS_Vylep_DB::fa_text( $kedy ) ) );
     }
 
     /* ===================== STRÁNKY ===================== */

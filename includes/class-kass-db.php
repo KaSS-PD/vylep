@@ -63,6 +63,7 @@ class KASS_Vylep_DB {
             plochy_vyber VARCHAR(255) DEFAULT '',
             orientacia VARCHAR(1) DEFAULT 'v',
             poradie INT NOT NULL DEFAULT 0,
+            fa_vytlacena DATETIME DEFAULT NULL,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
             KEY datum_od (datum_od),
@@ -79,6 +80,8 @@ class KASS_Vylep_DB {
         $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS orientacia VARCHAR(1) DEFAULT 'v'" );
         // Ručné poradie riadkov v tabuľke výlepov (0 = bez ručného poradia, triedi sa podľa dátumu)
         $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS poradie INT NOT NULL DEFAULT 0" );
+        // Kedy sa naposledy vytlačil podklad k faktúre (zelená ikonka v tabuľke)
+        $wpdb->query( "ALTER TABLE $vylep ADD COLUMN IF NOT EXISTS fa_vytlacena DATETIME DEFAULT NULL" );
 
         $cennik = self::t_cennik();
         $sql_cennik = "CREATE TABLE $cennik (
@@ -296,6 +299,24 @@ class KASS_Vylep_DB {
             $wpdb->query( "UPDATE $t SET poradie = CASE id$case ELSE poradie END WHERE id IN ($in)" );
         }
         return count( $ids );
+    }
+
+    /** Zapíše čas vytlačenia podkladu k faktúre k výlepom. Vráti zapísaný čas (Y-m-d H:i:s). */
+    public static function oznac_fa_vytlacena( $ids ) {
+        global $wpdb;
+        $t   = self::t_vylep();
+        $ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $ids ) ) ) );
+        $kedy = current_time( 'mysql' );
+        foreach ( $ids as $id ) {
+            $wpdb->update( $t, array( 'fa_vytlacena' => $kedy ), array( 'id' => $id ) );
+        }
+        return $kedy;
+    }
+
+    /** Text bubliny pri vytlačenom podklade: „FA vystavená 17.12.2026“. */
+    public static function fa_text( $kedy ) {
+        $ts = strtotime( (string) $kedy );
+        return $ts ? 'FA vystavená ' . date( 'j.n.Y', $ts ) : '';
     }
 
     public static function delete_vylep( $id ) {

@@ -34,6 +34,7 @@ $cennik_js = KASS_Vylep_Cennik::get_js_matrix();
 function kass_fakt_polozky( $v ) {
     $out = array();
     $out[] = array(
+        'vid'       => (int) $v->id,
         'popis'     => $v->nazov_akcie,
         'fmt'       => $v->format,
         'oi'        => max( 0, (int) $v->tyzdne - 1 ),
@@ -50,6 +51,7 @@ function kass_fakt_polozky( $v ) {
     }
     if ( $tlac_bez > 0 ) {
         $tlac_base = array(
+            'vid'       => (int) $v->id,
             'popis'     => 'Tlač – ' . $v->nazov_akcie,
             'oi'        => 0,
             'od'        => $v->datum_od,

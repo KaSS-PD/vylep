@@ -598,6 +598,9 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
 .kp-btn-save svg, .kp-btn-del svg, .kp-btn-fakt svg { display: block; width: 15px; height: 15px; stroke-width: 1.4; }
 .kp-btn-save:hover, .kp-btn-fakt:hover { color: #fff; background: rgba(255,255,255,.1); }
 .kp-btn-del:hover   { color: #f87171; background: rgba(248,113,113,.12); }
+/* podklad k faktúre už vytlačený */
+.kp-btn-fakt.kp-fa-ok, .kp-btn-fakt.kp-fa-ok:hover { color: #4ade80; }
+.kp-btn-fakt.kp-fa-ok:hover { background: rgba(74,222,128,.12); }
 
 /* ===== TLAČ ===== */
 @media print {
