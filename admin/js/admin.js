@@ -256,9 +256,8 @@
             for (var p = 0; p < phCount; p++) {
                 var $ph = $('<tr class="fa4-placeholder"></tr>');
                 var $phL = $('<td class="fa4-ph-cell fa4-item-l" style="min-height:145px;height:145px;"></td>')
-                    .html('<div style="display:flex;align-items:center;justify-content:flex-start;height:100%;padding:4px 0;"><span class="fa4-ph-btn">+ Pridať ďalší výlep</span></div>');
+                    .html(''); // od 1.10.66 bez nápisu „+ Pridať ďalší výlep“ – pridáva sa tlačidlom Pridať hore
                 var $phR = $('<td class="fa4-item-r" style="min-height:145px;height:145px;"></td>');
-                $phL.on('click', function () { addRow(); });
                 $ph.append($phL, $phR);
                 $tbody.append($ph);
             }
@@ -398,7 +397,7 @@
             // prázdna východisková položka sa nahradí prvým pridaným výlepom
             if (rows.length === 1 && rows[0].blank && rows[0].popis === 'Výlep' && rows[0].kusy === 1 && !rows[0].od) { rows = []; }
             z.p.forEach(function (p) { addRow(p); });
-            $info.text('Pridané: ' + z.org + ' – ' + z.akcia);
+            $info.text('');
             var $o = $('#fakt-org');
             if (!parseInt($o.val(), 10)) {
                 $.each(F.org, function (id, o) {

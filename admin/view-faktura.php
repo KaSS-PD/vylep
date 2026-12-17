@@ -229,7 +229,7 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
     <!-- POLOŽKY -->
     <table class="fa4-polozky-wrap">
         <tbody id="fakt-polozky"></tbody>
-        <tr class="kass-noprint">
+        <tr class="kass-noprint" style="display:none;">
             <td colspan="2">
                 <button type="button" class="fakt-additem" id="fakt-additem">+ Pridať ďalší výlep</button>
             </td>
