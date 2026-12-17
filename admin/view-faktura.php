@@ -148,7 +148,7 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
                 <input type="text" inputmode="numeric" autocomplete="off" id="fakt-cislo" style="width:90px;" placeholder="č. riadku" aria-label="č. riadku">
                 <div class="fakt-cislo-drop" id="fakt-cisla" style="display:none;"></div>
             </span>
-        <button type="button" class="button" id="fakt-pridat-cislo" title="S číslom riadku pridá ten výlep, bez čísla prázdnu položku">+ Pridať</button>
+        <button type="button" class="button" id="fakt-pridat-cislo" style="display:none;" title="S číslom riadku pridá ten výlep, bez čísla prázdnu položku">+ Pridať</button>
         <span id="fakt-cislo-info" class="description"></span>
     </span>
 </div>
