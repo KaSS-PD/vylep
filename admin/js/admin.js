@@ -363,12 +363,33 @@
 
         // Pridanie výlepu z tabuľky podľa čísla riadku (číslovanie ako v tabuľke: podľa roka, od 1)
         function zoznamRoka() { return (F.zoznam && F.zoznam[$('#fakt-rok').val()]) || []; }
+        // Zoznam výlepov pod políčkom č. riadku – jeden riadok: číslo · organizácia · názov (ako výber organizácie v tabuľke)
         function naplnDatalist() {
             var $dl = $('#fakt-cisla').empty();
+            var q = $.trim($('#fakt-cislo').val()).toLowerCase();
+            var pocet = 0;
             zoznamRoka().forEach(function (z, i) {
-                $('<option>').attr('value', i + 1).text(z.org + ': ' + z.akcia).appendTo($dl);
+                var n = String(i + 1);
+                var txt = (n + ' ' + (z.org || '') + ' ' + (z.akcia || '')).toLowerCase();
+                if (q && n.indexOf(q) !== 0 && txt.indexOf(q) < 0) { return; }
+                var $it = $('<div class="fakt-cislo-item" tabindex="0"></div>').attr('data-n', n);
+                $('<span class="fakt-ci-n"></span>').text(n + '.').appendTo($it);
+                $('<span class="fakt-ci-org"></span>').text(z.org || '—').appendTo($it);
+                $('<span class="fakt-ci-akcia"></span>').text(z.akcia || '').appendTo($it);
+                $it.appendTo($dl);
+                pocet++;
             });
+            return pocet;
         }
+        function ukazZoznam() { if (naplnDatalist()) { $('#fakt-cisla').show(); } else { $('#fakt-cisla').hide(); } }
+        $('#fakt-cislo').on('focus click input', ukazZoznam);
+        $('#fakt-cisla').on('mousedown', '.fakt-cislo-item', function (e) {
+            e.preventDefault();
+            $('#fakt-cislo').val($(this).attr('data-n'));
+            $('#fakt-cisla').hide();
+            pridajPodlaCisla();
+        });
+        $(document).on('mousedown', function (e) { if (!$(e.target).closest('.fakt-cislo-wrap').length) { $('#fakt-cisla').hide(); } });
         function pridajPodlaCisla() {
             var n = parseInt($('#fakt-cislo').val(), 10);
             var z = zoznamRoka()[n - 1];
@@ -384,11 +405,14 @@
                     if (o.nazov === z.org) { $o.val(id); nacitajOrg(id); return false; }
                 });
             }
-            $('#fakt-cislo').val('').focus();
+            $('#fakt-cislo').val('').blur(); $('#fakt-cisla').hide();
         }
         $('#fakt-rok').on('change', naplnDatalist);
         $('#fakt-pridat-cislo').on('click', pridajPodlaCisla);
-        $('#fakt-cislo').on('keydown', function (e) { if (e.which === 13) { e.preventDefault(); pridajPodlaCisla(); } });
+        $('#fakt-cislo').on('keydown', function (e) {
+            if (e.which === 13) { e.preventDefault(); $('#fakt-cisla').hide(); pridajPodlaCisla(); }
+            if (e.which === 27) { $('#fakt-cisla').hide(); }
+        });
         naplnDatalist();
 
         // init — predvyplnenie z URL parametra
