@@ -32,11 +32,14 @@
 .kass-fakt-toolbar .fakt-tb-rows { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; }
 .kass-fakt-toolbar .fakt-tb-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .kass-fakt-toolbar .fakt-tb-row .fakt-zaznam { margin-left: 0 !important; }
-.fakt-tlac-btn { flex: none; align-self: stretch; aspect-ratio: 1 / 1; min-width: 76px; padding: 14px;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    background: #2563eb; color: #fff; border: none; border-radius: 10px; }
+.fakt-tb-akcie { flex: none; align-self: flex-start; display: flex; gap: 6px; }
+.fakt-tlac-btn, .fakt-zavriet-btn { width: 34px; height: 34px; padding: 7px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: none; border-radius: 6px; }
+.fakt-tlac-btn { background: #2563eb; color: #fff; }
 .fakt-tlac-btn:hover { background: #1d4ed8; }
-.fakt-tlac-btn svg { width: 100%; height: 100%; max-width: 54px; max-height: 54px; display: block; }
+.fakt-zavriet-btn { background: rgba(255,255,255,.1); color: #fff; }
+.fakt-zavriet-btn:hover { background: rgba(255,255,255,.2); }
+.fakt-tlac-btn svg, .fakt-zavriet-btn svg { width: 100%; height: 100%; display: block; }
 .kass-fakt-toolbar .description { color: #888; font-size: 12px; }
 .kass-fakt-toolbar select { min-width: 220px; }
 

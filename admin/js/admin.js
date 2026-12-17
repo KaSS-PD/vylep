@@ -418,6 +418,11 @@
             addRow({ blank: true });
         }
 
+        // Krížik v okne nad tabuľkou výlepov: okno zavrie tabuľka
+        $('#fakt-zavriet').on('click', function () {
+            try { window.parent.postMessage({ kassFaZavriet: 1 }, window.location.origin); } catch (e) {}
+        });
+
         // Pri tlači (tlačidlo aj Ctrl/Cmd+P) zapíš k výlepom v podklade dátum – ikonka v tabuľke zozelenie
         var poslTlac = 0;
         window.addEventListener('beforeprint', function () {

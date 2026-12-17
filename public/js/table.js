@@ -992,19 +992,22 @@
         });
         // Podklad k faktúre sa v okne vytlačil → ikonka v riadku zozelenie, bublina „FA vystavená …“
         window.addEventListener('message', function (e) {
-            if (e.origin !== window.location.origin || !e.data || !e.data.kassFaVytlacena) { return; }
+            if (e.origin !== window.location.origin || !e.data) { return; }
+            if (e.data.kassFaZavriet) { zavrietFakt(); return; }
+            if (!e.data.kassFaVytlacena) { return; }
             var d = e.data.kassFaVytlacena;
             (d.ids || []).forEach(function (id) {
                 $tbody.find('tr[data-id="' + parseInt(id, 10) + '"] .kp-btn-fakt').addClass('kp-fa-ok').attr('title', d.text || 'FA vystavená');
             });
         });
-        $('#kp-modal-close-btn').on('click', function () {
+        // Zavretie okna s podkladom (krížik je v podklade, alebo klik mimo okna)
+        function zavrietFakt() {
             $('#kp-fakt-modal').removeClass('open');
             $('#kp-fakt-iframe').attr('src', 'about:blank');
             $('body').css('overflow', '');
-        });
+        }
         $('#kp-fakt-modal').on('click', function (e) {
-            if (e.target === this) { $('#kp-modal-close-btn').trigger('click'); }
+            if (e.target === this) { zavrietFakt(); }
         });
 
         // Filter

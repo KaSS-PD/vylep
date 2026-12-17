@@ -160,7 +160,12 @@ if ( ! isset( $zoznam_js[ (int) $rok_init ] ) && $zoznam_js ) { $rok_init = (str
 </div>
 <div class="fakt-tb-row"><span class="description">Vyber odberateľa — údaje sa načítajú. Potom doplň položky a vytlač.</span></div>
 </div>
-    <button type="button" class="fakt-tlac-btn" onclick="window.print()" title="Tlačiť / uložiť PDF" aria-label="Tlačiť / uložiť PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+    <div class="fakt-tb-akcie">
+        <button type="button" class="fakt-tlac-btn" onclick="window.print()" title="Tlačiť / uložiť PDF" aria-label="Tlačiť / uložiť PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+        <?php if ( ! empty( $_GET['embed'] ) ) : ?>
+        <button type="button" class="fakt-zavriet-btn" id="fakt-zavriet" title="Zavrieť" aria-label="Zavrieť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+        <?php endif; ?>
+    </div>
 </div>
 
 <div class="kass-a4 fa4" id="fakt-doc">
