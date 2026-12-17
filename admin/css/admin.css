@@ -60,7 +60,9 @@
 .fakt-ci-org { flex: none; font-weight: 600; }
 .fakt-ci-akcia { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: rgba(255,255,255,.7); }
 .kass-fakt-toolbar #fakt-cislo::placeholder { color: rgba(255,255,255,.35); opacity: 1; }
-.kass-fakt-toolbar #fakt-cislo:focus { outline: none; border-color: rgba(255,255,255,.45) !important; box-shadow: none; }
+/* Číslo zápisu bez orámovania – rámik len pri myši / písaní (ako rok) */
+.kass-fakt-toolbar #fakt-cislo { background-color: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+.kass-fakt-toolbar #fakt-cislo:hover, .kass-fakt-toolbar #fakt-cislo:focus { outline: none; background-color: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.2) !important; box-shadow: none; }
 .kass-fakt-toolbar .fakt-zaznam label { white-space: nowrap; }
 .fakt-tb-akcie { flex: none; align-self: flex-start; display: flex; gap: 6px; }
 .fakt-tlac-btn, .fakt-zavriet-btn { width: 34px; height: 34px; padding: 7px; display: flex; align-items: center; justify-content: center;
