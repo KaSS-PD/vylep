@@ -33,8 +33,15 @@
 .kass-fakt-toolbar .fakt-tb-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .kass-fakt-toolbar .fakt-tb-row .fakt-zaznam { margin-left: 0 !important; }
 /* výber roka vysoký ako ikonka tlače */
-.kass-fakt-toolbar #fakt-rok { height: 34px; min-height: 34px; min-width: 0; width: auto; padding: 0 12px; font-size: 14px; line-height: 32px; text-align: center;
-    -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: none !important; cursor: pointer; }
+.kass-fakt-toolbar #fakt-rok { height: 34px; min-height: 34px; min-width: 0; width: auto; padding: 0 8px; line-height: 32px; text-align: center;
+    -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: none !important; cursor: pointer;
+    /* ako rok v hlavičke tabuľky výlepov, len bežnou farbou */
+    background-color: transparent !important; border-color: transparent !important; box-shadow: none !important;
+    color: #e5e7eb !important; font-size: 15px !important; font-weight: 700; letter-spacing: .02em; }
+.kass-fakt-toolbar #fakt-rok:hover, .kass-fakt-toolbar #fakt-rok:focus { background-color: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.2) !important; outline: none; }
+.kass-fakt-toolbar #fakt-rok option { font-weight: 400; }
+/* ovládanie zarovnané doprava k tlačiarni */
+.kass-fakt-toolbar .fakt-tb-row { justify-content: flex-end; }
 /* všetko v jednom riadku, tlačidlá a políčka vysoké ako ikonka tlače */
 .kass-fakt-toolbar .fakt-tb-row { flex-wrap: nowrap; }
 .kass-fakt-toolbar .fakt-zaznam { flex-wrap: nowrap !important; }
@@ -42,7 +49,7 @@
 .kass-fakt-toolbar #fakt-cislo { height: 34px; min-height: 34px; font-size: 14px; padding: 0 10px; }
 /* zoznam výlepov pod č. riadku – ako výber organizácie v tabuľke výlepov */
 .fakt-cislo-wrap { position: relative; display: inline-block; }
-.fakt-cislo-drop { position: absolute; top: calc(100% + 2px); left: 0; z-index: 200; width: 460px; max-width: 80vw;
+.fakt-cislo-drop { position: absolute; top: calc(100% + 2px); right: 0; left: auto; z-index: 200; width: 460px; max-width: 80vw;
     background: #1c1c1c; border: 1px solid rgba(255,255,255,.15); border-radius: 8px;
     box-shadow: 0 8px 24px rgba(0,0,0,.5); max-height: 320px; overflow-y: auto; scrollbar-width: thin; }
 .fakt-cislo-item { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; font-size: 12px; cursor: pointer;
