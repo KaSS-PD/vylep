@@ -43,7 +43,9 @@ body { margin:0; padding:0; background:#2a2a2a; font-family:Arial,Helvetica,sans
 html, body { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 h1.wp-heading-inline { display:none !important; }
-.kass-faktura-wrap { background:#2a2a2a !important; padding: 12px 16px !important; margin: 0 !important; }
+.kass-faktura-wrap { background:#2a2a2a !important; padding: 0 12px 12px !important; margin: 0 !important; }
+/* horný riadok (rok, číslo zápisu, tlač, zavrieť) ostáva hore aj pri rolovaní */
+.kass-faktura-wrap .kass-fakt-toolbar { position: sticky !important; top: 0; z-index: 50; background: #2a2a2a !important; padding: 12px 0 !important; margin-bottom: 6px !important; }
 
 /* Toolbar — tmavý štýl */
 .kass-fakt-toolbar {

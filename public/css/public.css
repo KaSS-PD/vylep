@@ -702,6 +702,8 @@ body .flatpickr-day:hover:not(.flatpickr-disabled):not(.selected) { background: 
     padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 16px;
 }
 .kp-modal-close:hover { background: rgba(255,255,255,.2); }
+/* okno s podkladom k faktúre len o málo širšie ako list A4 (tenší tmavý rám) */
+#kp-fakt-modal .kp-modal-box { max-width: 822px; }
 .kp-modal-iframe {
     flex: 1; border: none; width: 100%; background: #2a2a2a;
 }
