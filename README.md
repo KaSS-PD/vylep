@@ -1,6 +1,6 @@
-# Výlep plagátov
+# Workspace (KaSS Prievidza)
 
-WordPress plugin pre OZ Ars Preuge / KaSS Prievidza na evidenciu výlepu plagátov, správu odberateľov, cenník a generovanie podkladov k fakturácii.
+WordPress plugin s internými nástrojmi KaSS Prievidza (predtým „Výlep plagátov“): evidencia výlepu plagátov, správu odberateľov, cenník a generovanie podkladov k fakturácii.
 
 ## Inštalácia
 
