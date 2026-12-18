@@ -89,9 +89,6 @@ class KASS_Vylep_Trzby {
             'ico'         => '00 516 988',
             'dic'         => '2021160317',
             'ic_dph'      => 'SK2021160317',
-            'telefon'     => '+421 46 541 20 29',
-            'email'       => 'kasspd@prievidza.sk',
-            'web'         => 'www.kasspd.sk',
             'nadpis'      => 'Tržby v hotovosti cez ERP',
             'utvar'       => 'Propagačné',
             'vypracoval'  => '', // prázdne = meno prihláseného používateľa
@@ -197,7 +194,7 @@ class KASS_Vylep_Trzby {
         self::over();
         if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error( 'Nastavenia môže meniť len správca.' ); }
         $n = self::nastavenia();
-        foreach ( array( 'organizacia', 'adresa', 'ico', 'dic', 'ic_dph', 'telefon', 'email', 'web', 'nadpis', 'utvar', 'vypracoval' ) as $k ) {
+        foreach ( array( 'organizacia', 'adresa', 'ico', 'dic', 'ic_dph', 'nadpis', 'utvar', 'vypracoval' ) as $k ) {
             if ( isset( $_POST[ $k ] ) ) { $n[ $k ] = sanitize_text_field( wp_unslash( $_POST[ $k ] ) ); }
         }
         if ( isset( $_POST['sadzby'] ) ) {
@@ -308,9 +305,6 @@ class KASS_Vylep_Trzby {
                     <label><span>IČO</span><input name="ico"></label>
                     <label><span>DIČ</span><input name="dic"></label>
                     <label><span>IČ DPH</span><input name="ic_dph"></label>
-                    <label><span>Telefón</span><input name="telefon"></label>
-                    <label><span>E-mail</span><input name="email"></label>
-                    <label><span>Web</span><input name="web"></label>
                     <label><span>Útvar</span><input name="utvar"></label>
                     <label><span>Nadpis</span><input name="nadpis"></label>
                     <label><span>Vypracoval</span><input name="vypracoval" placeholder="<?php echo esc_attr( $user->display_name ); ?> (prihlásený)"></label>

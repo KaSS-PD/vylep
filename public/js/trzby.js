@@ -208,7 +208,6 @@
         }
         var s = sucty();
         var vypracoval = N.vypracoval || D.pouzivatel || '';
-        var kontakt = [N.telefon ? 'Tel. ' + esc(N.telefon) : '', esc(N.email || ''), esc(N.web || '')].filter(Boolean).join('<i>|</i>');
         var ids = [N.ico ? 'IČO: ' + esc(N.ico) : '', N.dic ? 'DIČ: ' + esc(N.dic) : '', N.ic_dph ? 'IČ DPH: ' + esc(N.ic_dph) : ''].filter(Boolean).join('<i>|</i>');
         return '<!DOCTYPE html><html lang="sk"><head><meta charset="utf-8"><title>Prehľad tržieb – ' + MESIACE[mes - 1] + ' ' + rok + '</title><style>'
             + '@page{size:A4 portrait;margin:11mm 14mm 10mm}'
@@ -231,7 +230,7 @@
             + '</style></head><body>'
             + '<div class="hlav">' + (D.logo ? '<img src="' + D.logo + '" alt="KaSS">' : '')
             + '<div class="udaje"><div class="org">' + esc(N.organizacia) + '</div><div>' + esc(N.adresa) + '</div>'
-            + (kontakt ? '<div>' + kontakt + '</div>' : '') + (ids ? '<div>' + ids + '</div>' : '') + '</div></div>'
+            + (ids ? '<div>' + ids + '</div>' : '') + '</div></div>'
             + '<div class="titul"><div><h1>' + esc(N.nadpis) + '</h1><div class="pod">Prehľad denných uzávierok</div></div>'
             + '<table><tr><td>Útvar:</td><td><b>' + esc(N.utvar) + '</b></td></tr><tr><td>Obdobie:</td><td><b>' + MESIACE[mes - 1] + ' ' + rok + '</b></td></tr></table></div>'
             + '<table class="t"><colgroup><col style="width:8.5%"><col style="width:10.5%"><col style="width:15%"><col style="width:16.5%"><col style="width:16%"><col style="width:16%"><col style="width:17.5%"></colgroup>'
@@ -266,7 +265,7 @@
     if (modal) {
         var nf = document.getElementById('kt-nast-form');
         document.getElementById('kt-nast-btn').addEventListener('click', function () {
-            ['organizacia', 'adresa', 'ico', 'dic', 'ic_dph', 'telefon', 'email', 'web', 'utvar', 'nadpis', 'vypracoval'].forEach(function (k) { nf.elements[k].value = N[k] || ''; });
+            ['organizacia', 'adresa', 'ico', 'dic', 'ic_dph', 'utvar', 'nadpis', 'vypracoval'].forEach(function (k) { nf.elements[k].value = N[k] || ''; });
             nf.elements.sadzby.value = (N.sadzby || []).map(function (r) { return r.od + ' ' + r.sadzba; }).join('\n');
             modal.hidden = false;
         });
@@ -277,7 +276,7 @@
         nf.addEventListener('submit', function (e) {
             e.preventDefault();
             var data = {};
-            ['organizacia', 'adresa', 'ico', 'dic', 'ic_dph', 'telefon', 'email', 'web', 'utvar', 'nadpis', 'vypracoval', 'sadzby'].forEach(function (k) { data[k] = nf.elements[k].value; });
+            ['organizacia', 'adresa', 'ico', 'dic', 'ic_dph', 'utvar', 'nadpis', 'vypracoval', 'sadzby'].forEach(function (k) { data[k] = nf.elements[k].value; });
             post('kass_trzby_nastavenia', data).then(function (n) {
                 N = n; zavri(); nastavSadzbu(); dopocitaj(); ukaz('Nastavenia uložené.');
             }).catch(function (err) { window.alert(err.message); });
