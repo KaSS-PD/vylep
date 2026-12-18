@@ -27,6 +27,7 @@ class KASS_Vylep_Sekcia {
             array( 'slug' => 'kassp',         'nazov' => 'Pracovný priestor', 'plugin' => 'KaSS – pracovný priestor' ),
             array( 'slug' => 'kss-ticketing', 'nazov' => 'Podujatia',         'plugin' => 'KaSS podujatia' ),
             array( 'slug' => 'kmm-mail',      'nazov' => 'Moje maily',        'plugin' => 'KaSS Mail pre Claude' ),
+            array( 'slug' => 'github-plugin-sync', 'nazov' => 'Sync plug',    'plugin' => 'GitHub Plugin Sync' ),
             array( 'slug' => 'kass-oznam',    'nazov' => 'Oznam',             'plugin' => 'Kass Oznam', 'nastavenia' => true, 'ikona' => 'dashicons-megaphone' ),
             array( 'slug' => 'wcs-gcal-sync', 'nazov' => 'Kalendár sync',     'plugin' => 'WCS Google Calendar Sync', 'nastavenia' => true, 'ikona' => 'dashicons-calendar-alt' ),
         ) );
