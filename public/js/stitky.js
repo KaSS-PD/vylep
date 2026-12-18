@@ -164,6 +164,11 @@ async function useFont(kind,buf){
   try{const ff=new FontFace('TrebL',buf.slice(0),{weight:kind==='B'?'700':'400'});await ff.load();document.fonts.add(ff)}catch(e){}
   
 }
+function os2(buf){try{const v=new DataView(buf),n=v.getUint16(4);for(let i=0;i<n;i++){const o=12+16*i;if(String.fromCharCode(v.getUint8(o),v.getUint8(o+1),v.getUint8(o+2),v.getUint8(o+3))==='OS/2')return {v,off:v.getUint32(o+8)}}}catch(e){}return null}
+function isItalic(name,buf){
+  if(/italic|oblique|kurz/i.test(name)) return true;
+  const t=os2(buf);try{return !!(t&&(t.v.getUint16(t.off+62)&1))}catch(e){return false}
+}
 function isBold(name,buf){
   if(/bd|bold/i.test(name)) return true;
   try{const v=new DataView(buf),n=v.getUint16(4);for(let i=0;i<n;i++){const o=12+16*i;if(String.fromCharCode(v.getUint8(o),v.getUint8(o+1),v.getUint8(o+2),v.getUint8(o+3))==='OS/2'){const off=v.getUint32(o+8);return v.getUint16(off+4)>=600}}}catch(e){}
@@ -176,7 +181,9 @@ function pismaInfo(){
   updBtn();
 }
 async function nahrajPismo(f){
-  const buf=await f.arrayBuffer(), kind=isBold(f.name,buf)?'B':'R';
+  const buf=await f.arrayBuffer();
+  if(isItalic(f.name,buf)){$('st').textContent='Kurzívu ('+f.name+') štítky nepoužívajú, preskočil som ju.';return}
+  const kind=isBold(f.name,buf)?'B':'R';
   const fd=new FormData();fd.append('action','kass_stitky_pismo_nahrat');fd.append('nonce',D.nonce);fd.append('typ',kind);fd.append('pismo',f);
   $('st').textContent='Nahrávam písmo '+f.name+'…';
   try{const res=await fetch(D.ajax,{method:'POST',body:fd,credentials:'same-origin'});const j=await res.json();

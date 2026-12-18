@@ -67,11 +67,29 @@ class KASS_Vylep_Stitky {
         if ( $hlava !== "\x00\x01\x00\x00" && $hlava !== 'true' ) {
             wp_send_json_error( 'Toto nie je písmo TrueType (.ttf).' );
         }
+        if ( self::je_kurziva( $data ) ) {
+            wp_send_json_error( 'Toto je kurzíva, štítky potrebujú obyčajné a tučné písmo.' );
+        }
         $typ = ( isset( $_POST['typ'] ) && $_POST['typ'] === 'B' ) ? 'B' : 'R';
         if ( false === file_put_contents( self::subor( $typ ), $data ) ) {
             wp_send_json_error( 'Písmo sa nepodarilo zapísať na server.' );
         }
         wp_send_json_success( self::pisma() );
+    }
+
+    /** Kurzíva podľa tabuľky OS/2 (fsSelection, bit 0). */
+    private static function je_kurziva( $data ) {
+        if ( strlen( $data ) < 12 ) { return false; }
+        $n = unpack( 'n', substr( $data, 4, 2 ) )[1];
+        for ( $i = 0; $i < $n; $i++ ) {
+            $o = 12 + 16 * $i;
+            if ( substr( $data, $o, 4 ) === 'OS/2' ) {
+                $off = unpack( 'N', substr( $data, $o + 8, 4 ) )[1];
+                if ( strlen( $data ) < $off + 64 ) { return false; }
+                return (bool) ( unpack( 'n', substr( $data, $off + 62, 2 ) )[1] & 1 );
+            }
+        }
+        return false;
     }
 
     private static function logo() {
