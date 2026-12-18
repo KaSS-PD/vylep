@@ -68,8 +68,6 @@ class KASS_Vylep_Sekcia {
             if ( ! empty( $p['nastavenia'] ) ) {
                 if ( self::v_nastaveniach( $p['slug'] ) ) {
                     add_menu_page( $p['nazov'], $p['nazov'], 'manage_options', 'options-general.php?page=' . $p['slug'], '', isset( $p['ikona'] ) ? $p['ikona'] : 'dashicons-admin-generic', '2.92' );
-                    $k = self::najdi( 'options-general.php?page=' . $p['slug'] );
-                    if ( $k !== null ) { $menu[ $k ][4] .= ' kass-v-sekcii'; }
                 }
                 continue;
             }
@@ -77,7 +75,6 @@ class KASS_Vylep_Sekcia {
             if ( $k === null ) { continue; }
             // Len popisok v bočnom menu (pôvodne sa dva pluginy volali „KaSS“); stránky sa nemenia.
             $menu[ $k ][0] = esc_html( $p['nazov'] );
-            $menu[ $k ][4] .= ' kass-v-sekcii';
         }
         $k = self::najdi( self::HLAVA );
         if ( $k !== null ) { $menu[ $k ][4] .= ' kass-sekcia-hlava'; }
@@ -99,15 +96,24 @@ class KASS_Vylep_Sekcia {
         return $zvysok;
     }
 
+    /** Nadpis KaSS je len text v menu: bez ikony, nedá sa naň kliknúť, pluginy pod ním nie sú odsadené. */
     public static function css() {
         ?>
         <style id="kass-sekcia-css">
-        #adminmenu li.kass-sekcia-hlava > a .wp-menu-name { font-weight: 700; letter-spacing: .04em; }
-        #adminmenu li.kass-v-sekcii > a .wp-menu-name { padding-left: 46px; }
-        #adminmenu li.kass-v-sekcii > a div.wp-menu-image { margin-left: 10px; }
-        .folded #adminmenu li.kass-v-sekcii > a .wp-menu-name { padding-left: 36px; }
-        .folded #adminmenu li.kass-v-sekcii > a div.wp-menu-image { margin-left: 0; }
+        #adminmenu li.kass-sekcia-hlava > a,
+        #adminmenu li.kass-sekcia-hlava > a:hover,
+        #adminmenu li.kass-sekcia-hlava > a:focus { pointer-events: none; cursor: default; background: transparent !important; box-shadow: none; }
+        #adminmenu li.kass-sekcia-hlava .wp-menu-image,
+        #adminmenu li.kass-sekcia-hlava .wp-menu-arrow { display: none; }
+        #adminmenu li.kass-sekcia-hlava > a .wp-menu-name { padding: 10px 12px 4px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #a7aaad !important; }
+        .folded #adminmenu li.kass-sekcia-hlava { display: none; }
         </style>
+        <script>
+        document.addEventListener( 'DOMContentLoaded', function () {
+            var a = document.querySelector( '#adminmenu li.kass-sekcia-hlava > a' );
+            if ( a ) { a.removeAttribute( 'href' ); a.setAttribute( 'tabindex', '-1' ); a.setAttribute( 'aria-hidden', 'true' ); }
+        } );
+        </script>
         <?php
     }
 
