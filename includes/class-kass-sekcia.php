@@ -30,7 +30,7 @@ class KASS_Vylep_Sekcia {
             array( 'slug' => 'kss-ticketing', 'nazov' => 'Podujatia',         'plugin' => 'KaSS Workspace' ),
             array( 'slug' => 'github-plugin-sync', 'nazov' => 'Sync plug',    'plugin' => 'GitHub Plugin Sync' ),
             array( 'slug' => 'wcs-gcal-sync', 'nazov' => 'Kalendár sync',     'plugin' => 'WCS Google Calendar Sync', 'nastavenia' => true, 'ikona' => 'dashicons-calendar-alt' ),
-            array( 'slug' => 'kmm-mail',      'nazov' => 'Mail',              'plugin' => 'KaSS Mail pre Claude', 'pod' => 'kassp' ),
+            array( 'slug' => 'kmm-mail',      'nazov' => 'Mail',              'plugin' => 'KaSS Mail', 'pod' => 'kassp' ),
         ) );
     }
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KaSS Workspace
  * Description: Interné nástroje KaSS Prievidza na adrese /workspace/: Výlep plagátov (/workspace/vylep/), Štítky galéria (/workspace/galeria/), Prehľad tržieb (/workspace/trzby/) Workspace na prípravu podujatí – podklady, marketing, úlohy, tím (/workspace/) a Podujatia – vstupenky, pokladňa, mapa miest, Google kalendár (v administrácii).
- * Version: 1.18.0
+ * Version: 1.18.1
  * Author: OZ Ars Preuge
  * Text Domain: kass-vylep
  * Requires at least: 5.8
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // priamy prístup zakázaný
 }
 
-define( 'KASS_VYLEP_VERSION', '1.18.0' );
+define( 'KASS_VYLEP_VERSION', '1.18.1' );
 define( 'KASS_VYLEP_FILE', __FILE__ );
 define( 'KASS_VYLEP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KASS_VYLEP_URL', plugin_dir_url( __FILE__ ) );
