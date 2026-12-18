@@ -79,6 +79,11 @@ class KASS_Vylep_Public {
         // súbory) — cache pluginy ich tak nevedia zlúčiť/zdržať a po aktualizácii
         // pluginu je vždy aktuálna verzia.
         add_action( 'wp_head', array( $this, 'print_inline_css' ), 100 );
+        if ( is_user_logged_in() && KASS_Vylep_Nastroje::aktualny() !== 'vylep' ) {
+            // Iný nástroj ako výlep: vlastné štýly, skripty výlepu (table.js) sa nenačítajú
+            add_action( 'wp_head', array( $this, 'print_nastroje_css' ), 101 );
+            return;
+        }
         if ( is_user_logged_in() ) {
             wp_enqueue_script( 'flatpickr', 'https://cdn.jsdelivr.net/npm/flatpickr', array(), '4.6.13', true );
             wp_enqueue_script( 'jquery' );
@@ -107,6 +112,11 @@ class KASS_Vylep_Public {
     public function print_inline_css() {
         $css = file_get_contents( KASS_VYLEP_PATH . 'public/css/public.css' );
         echo '<style id="kass-plagat-public-css">' . $css . "</style>\n";
+    }
+
+    public function print_nastroje_css() {
+        $css = file_get_contents( KASS_VYLEP_PATH . 'public/css/nastroje.css' );
+        echo '<style id="kass-nastroje-css">' . $css . "</style>\n";
     }
 
     public function print_inline_js() {
@@ -213,7 +223,13 @@ class KASS_Vylep_Public {
     public function shortcode( $atts ) {
         ob_start();
         if ( is_user_logged_in() ) {
-            $this->render_tabulka();
+            // Nástroj podľa adresy (/plagaty/trzby/ …); predvolený je výlep plagátov
+            $nastroj = KASS_Vylep_Nastroje::objekt( KASS_Vylep_Nastroje::aktualny() );
+            if ( $nastroj ) {
+                $nastroj->render();
+            } else {
+                $this->render_tabulka();
+            }
         } else {
             $this->render_login();
         }
@@ -237,7 +253,7 @@ class KASS_Vylep_Public {
                 <?php if ( $chyba ) : ?><div class="kp-error"><?php echo esc_html( $chyba ); ?></div><?php endif; ?>
                 <form method="post" class="kp-login-form">
                     <?php wp_nonce_field( 'kass_login', 'kass_login_nonce' ); ?>
-                    <input type="hidden" name="kass_back" value="<?php echo esc_attr( get_permalink() ); ?>">
+                    <input type="hidden" name="kass_back" value="<?php echo esc_attr( KASS_Vylep_Nastroje::url( KASS_Vylep_Nastroje::aktualny() ) ); ?>">
                     <div class="kp-field"><label>Používateľské meno</label><input type="text" name="kass_user" autocomplete="username" required value="<?php echo esc_attr( $_POST['kass_user'] ?? '' ); ?>"></div>
                     <div class="kp-field"><label>Heslo</label><input type="password" name="kass_pass" autocomplete="current-password" required></div>
                     <div class="kp-field-check"><input type="checkbox" name="kass_remember" id="kp_rem" value="1"><label for="kp_rem">Zapamätať si ma</label></div>
@@ -269,10 +285,7 @@ class KASS_Vylep_Public {
             <!-- Hlavička -->
             <div class="kp-header">
                 <div class="kp-header-left">
-                    <img class="kp-header-logo" src="<?php echo esc_url( KASS_VYLEP_URL . 'public/img/kass-logo.png?v=' . KASS_VYLEP_VERSION ); ?>" alt="KaSS" width="57" height="22">
-                    <div>
-                        <div class="kp-header-title">Výlep plagátov</div>
-                    </div>
+                    <?php KASS_Vylep_Nastroje::hlavicka_vlavo( 'vylep' ); /* logo a menu nástrojov */ ?>
                 </div>
                 <div class="kp-header-right">
                     <span id="kp-status" class="kp-status"></span>

@@ -25,10 +25,22 @@ Pri aktivácii sa automaticky vytvoria databázové tabuľky a naplní sa výcho
 
 **Podklad k fakturácii** – generátor dokumentu na veľkosť A4 s automatickým výpočtom. Vyber odberateľa, doplň položky a vytlač (alebo ulož ako PDF cez tlač prehliadača).
 
+## Nástroje
+
+Vľavo hore na stránke aplikácie je logo KaSS a za ním názov nástroja. Klik na názov otvorí menu, v ktorom sa prepína medzi nástrojmi. Každý nástroj má vlastnú adresu, dá sa uložiť do záložiek a po obnovení stránky ostaneš v ňom. Nástroje vidia všetci prihlásení používatelia.
+
+- **Výlep plagátov** – `/plagaty/` (a `/plagaty/2026/`), všetko ako doteraz.
+- **Tržby** – `/plagaty/trzby/` (mesiac: `?mesiac=2026-12`). Evidencia uzávierok z ERP podľa tlačiva Prehľad tržieb: zadáš dátum, číslo uzávierky, sumu Celkom a koľko z nej bolo kartou; základ dane a DPH sa dopočítajú podľa sadzby platnej v deň uzávierky (dajú sa aj prepísať, ak ERP ukazuje inak). Ikonka tlačiarne vytlačí mesačný prehľad na A4 v podobe tlačiva s podpisom „Vypracoval“. Hlavičku tlačiva a sadzby DPH (20 % do 31. 12. 2024, 23 % od 1. 1. 2025) mení správca v nastaveniach (ozubené koliesko).
+- **Štítky galéria** – `/plagaty/stitky/`, zatiaľ len pripravené miesto.
+
+Ak WordPress nepoužíva „pekné“ adresy, nástroj je na `/?page_id=…&nastroj=trzby`.
+
+Nový nástroj sa pridá triedou s metódou `render()` a položkou vo `KASS_Vylep_Nastroje::zoznam()` (alebo cez filter `kass_vylep_nastroje`).
+
 ## Logika výlepu
 
 Výlep prebieha vždy v **utorok**. Plagát vylepený v daný utorok ostáva vylepený X týždňov, t. j. do utorka o X týždňov neskôr. Plugin tento dátum počíta automaticky a podľa neho určuje, ktoré plagáty sú v ktorom týždni aktívne.
 
 ## Prístup
 
-Plugin je dostupný iba prihláseným používateľom s oprávnením `manage_options` (správca). Nič sa nezobrazuje na verejnej časti webu.
+Administrácia pluginu je dostupná iba používateľom s oprávnením `manage_options` (správca). Stránka aplikácie (shortcode `[kass_plagat]`) ukáže nástroje len prihláseným, ostatným prihlasovací formulár.

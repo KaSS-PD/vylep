@@ -1,0 +1,93 @@
+/* ===== NÁSTROJE – spoločné telo stránky ===== */
+.kn-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 0 24px; }
+
+/* ===== TRŽBY ===== */
+.kt-wrap { max-width: 1100px; margin: 0 auto; }
+.kt-mesiac { display: inline-flex; align-items: center; gap: 2px; }
+.kt-mesiac .kp-btn-ico { text-decoration: none; }
+.kt-mesiac-lbl {
+    position: relative; display: inline-block; min-width: 130px; text-align: center; cursor: pointer;
+    font-size: 13px; font-weight: 700; color: #c0392b; padding: 4px 10px; border-radius: 5px; border: 1px solid transparent;
+}
+.kt-mesiac-lbl:hover { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
+/* Natívny výber mesiaca je neviditeľný cez celý nápis – klik otvorí kalendár prehliadača */
+.kt-mesiac-lbl input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+
+/* Formulár na pridanie / úpravu uzávierky */
+.kt-form {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
+    padding: 14px 16px; margin: 10px 0 6px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 10px;
+}
+.kt-form.kt-uprava { border-color: rgba(96,165,250,.55); background: rgba(96,165,250,.07); }
+.kt-f { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.kt-f > span { font-size: 10px; font-weight: 600; color: rgba(255,255,255,.55); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.kt-f > span em { font-style: normal; color: rgba(255,255,255,.8); }
+.kt-f input, .kt-nast-grid input, .kt-nast-sadzby textarea {
+    box-sizing: border-box; height: 32px !important; min-height: 0 !important; padding: 5px 9px !important; margin: 0 !important;
+    font-size: 13px !important; font-family: inherit !important; line-height: 1.2 !important;
+    color: #fff !important; background: rgba(255,255,255,.08) !important;
+    border: 1px solid rgba(255,255,255,.18) !important; border-radius: 6px !important; box-shadow: none !important; outline: none;
+}
+.kt-f input:focus, .kt-nast-grid input:focus, .kt-nast-sadzby textarea:focus { border-color: rgba(255,255,255,.5) !important; background: rgba(255,255,255,.12) !important; }
+.kt-f input::placeholder { color: rgba(255,255,255,.3); }
+.kt-f input[type="date"] { color-scheme: dark; }
+.kt-f-datum input { width: 140px; }
+.kt-f-cislo input { width: 100px; }
+.kt-f-suma input  { width: 110px; text-align: right; }
+.kt-f-auto input  { color: rgba(255,255,255,.75) !important; border-style: dashed !important; }
+.kt-f-pozn { flex: 1 1 140px; }
+.kt-f-pozn input { width: 100%; }
+.kt-f-akcie { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.kt-btn-zrusit {
+    background: none !important; border: 1px solid rgba(255,255,255,.25) !important; color: rgba(255,255,255,.75) !important;
+    padding: 7px 14px !important; border-radius: 7px !important; font-size: 13px !important; cursor: pointer; box-shadow: none !important;
+}
+.kt-btn-zrusit:hover { color: #fff !important; border-color: rgba(255,255,255,.55) !important; }
+.kt-btn-zrusit[hidden] { display: none !important; }
+.kt-hlaska { min-height: 18px; font-size: 12px; font-weight: 600; margin: 0 2px 6px; }
+
+/* Zoznam uzávierok */
+.kt-table-wrap { border: 1px solid rgba(255,255,255,.08); border-radius: 10px; overflow-x: auto; background: linear-gradient(rgba(255,255,255,.06), rgba(255,255,255,.06)), rgba(15,15,15,.85); }
+.kt-table { width: 100%; min-width: 760px; border-collapse: collapse; margin: 0 !important; background: transparent; font-size: 13px; color: #f1f1f1; }
+.kt-table th {
+    padding: 10px 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    color: rgba(255,255,255,.6); text-align: left; border-bottom: 1px solid rgba(255,255,255,.1); background: transparent; white-space: nowrap;
+}
+.kt-table td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: middle; background: transparent; }
+.kt-table tbody tr:hover td { background: rgba(255,255,255,.04); }
+.kt-table th.kt-c-num, .kt-table td.kt-c-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kt-c-den { width: 70px; white-space: nowrap; }
+.kt-c-cislo { width: 100px; }
+.kt-c-akcie { width: 76px; text-align: right; white-space: nowrap; }
+.kt-c-akcie .kp-btn-ico svg { width: 16px; height: 16px; }
+.kt-c-pozn { color: rgba(255,255,255,.6); }
+.kt-tucne { font-weight: 700; }
+.kt-sadzba { font-size: 10px; color: rgba(255,255,255,.4); margin-left: 3px; }
+.kt-prazdne td { text-align: center; color: rgba(255,255,255,.4); font-style: italic; padding: 22px 8px; }
+.kt-table tfoot td { font-weight: 700; border-top: 1px solid rgba(255,255,255,.15); border-bottom: none; padding: 10px 8px; }
+.kt-spolu-lbl { text-transform: uppercase; font-size: 11px; letter-spacing: .06em; color: rgba(255,255,255,.7); }
+.kt-zmazat:hover { color: #f87171 !important; background: rgba(248,113,113,.12) !important; }
+
+/* Nastavenia */
+.kt-modal { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.kt-modal[hidden] { display: none; }
+.kt-modal-box { background: #1c1c1c; border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 20px 22px; width: 100%; max-width: 560px; color: #f1f1f1; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.kt-modal-box h2 { margin: 0 0 14px; font-size: 16px; font-weight: 700; color: #fff; }
+.kt-nast-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.kt-nast-grid label, .kt-nast-sadzby { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.kt-nast-grid span, .kt-nast-sadzby span { font-size: 10px; font-weight: 600; color: rgba(255,255,255,.55); text-transform: uppercase; letter-spacing: .05em; }
+.kt-nast-grid input { width: 100%; }
+.kt-nast-sadzby { margin-top: 12px; }
+.kt-nast-sadzby textarea { height: auto !important; width: 100%; resize: vertical; font-family: ui-monospace, Menlo, monospace !important; }
+.kt-modal-akcie { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+@media (max-width: 700px) {
+    .kt-f-akcie { margin-left: 0; width: 100%; }
+    .kt-nast-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== ŠTÍTKY GALÉRIA ===== */
+.ks-wrap { max-width: 640px; margin: 40px auto; padding: 24px 26px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; color: #e5e7eb; font-size: 14px; line-height: 1.55; }
+.ks-wrap h2 { margin: 0 0 8px; font-size: 17px; color: #fff; }
+.ks-wrap p { margin: 0 0 8px; color: rgba(255,255,255,.7); }
