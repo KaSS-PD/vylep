@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * rolovacie menu, v ktorom sa prepína medzi nástrojmi. Každý nástroj má vlastnú adresu:
  *   /workspace/vylep/    → Výlep plagátov (aj /workspace/vylep/2026/; berie aj /workspace/výlep/)
  *   /workspace/galeria/  → Štítky galéria
- *   /workspace/trzby/    → Tržby
+ *   /workspace/trzby/    → Prehľad tržieb
  *   /workspace/          → Workspace (aplikácia pracovného priestoru, posledná položka menu)
  * Adresy obsluhuje stránka WordPressu so shortcodom (doteraz /plagaty/); jej vlastná adresa
  * a staré /plagaty/trzby/, /plagaty/stitky/ sa presmerujú na nové.
@@ -29,6 +29,13 @@ class KASS_Vylep_Nastroje {
     /** Zoznam nástrojov v poradí, v akom sú v menu. */
     public static function zoznam() {
         $n = array(
+            'workspace' => array(
+                'nazov' => 'Workspace',
+                'popis' => 'Podujatia, podklady, úlohy a tím',
+                'ikona' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+                'cap'   => defined( 'KASSP_CAP' ) ? KASSP_CAP : 'read', // aplikáciu otvorí len administrátor a rola „Tím KaSS“
+                'odkaz' => function_exists( 'kassp_app_url' ) ? kassp_app_url() : home_url( '/' . self::ZAKLAD . '/' ),
+            ),
             'vylep' => array(
                 'nazov' => 'Výlep plagátov',
                 'popis' => 'Evidencia výlepov, faktúry a čo neprelepiť',
@@ -37,7 +44,7 @@ class KASS_Vylep_Nastroje {
                 'trieda' => '', // vykresľuje KASS_Vylep_Public::render_tabulka()
             ),
             'trzby' => array(
-                'nazov' => 'Tržby',
+                'nazov' => 'Prehľad tržieb',
                 'popis' => 'Uzávierky z ERP a mesačný prehľad na tlač',
                 'ikona' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>',
                 'adresa' => 'trzby',
@@ -49,13 +56,6 @@ class KASS_Vylep_Nastroje {
                 'ikona' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
                 'adresa' => 'galeria',
                 'trieda' => 'KASS_Vylep_Stitky',
-            ),
-            'workspace' => array(
-                'nazov' => 'Workspace',
-                'popis' => 'Podujatia, podklady, úlohy a tím',
-                'ikona' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
-                'cap'   => defined( 'KASSP_CAP' ) ? KASSP_CAP : 'read', // aplikáciu otvorí len administrátor a rola „Tím KaSS“
-                'odkaz' => function_exists( 'kassp_app_url' ) ? kassp_app_url() : home_url( '/' . self::ZAKLAD . '/' ),
             ),
         );
         return apply_filters( 'kass_vylep_nastroje', $n );
@@ -231,7 +231,7 @@ class KASS_Vylep_Nastroje {
     /** Ľavá časť hlavičky: logo a názov nástroja s rolovacím menu. */
     public static function hlavicka_vlavo( $aktivny ) {
         $n = self::zoznam();
-        $akt = isset( $n[ $aktivny ] ) ? $n[ $aktivny ] : reset( $n );
+        $akt = isset( $n[ $aktivny ] ) ? $n[ $aktivny ] : ( isset( $n['vylep'] ) ? $n['vylep'] : reset( $n ) );
         ?>
         <img class="kp-header-logo" src="<?php echo esc_url( KASS_VYLEP_URL . 'public/img/kass-logo.png?v=' . KASS_VYLEP_VERSION ); ?>" alt="KaSS" width="57" height="22">
         <div class="kp-nastroj-wrap" id="kp-nastroj">
@@ -245,7 +245,6 @@ class KASS_Vylep_Nastroje {
                         <span class="kp-nastroj-ico"><?php echo $t['ikona']; // statické SVG z kódu pluginu ?></span>
                         <span class="kp-nastroj-txt">
                             <span class="kp-nastroj-nazov"><?php echo esc_html( $t['nazov'] ); ?></span>
-                            <span class="kp-nastroj-popis"><?php echo esc_html( $t['popis'] ); ?></span>
                         </span>
                         <span class="kp-nastroj-znacka" aria-hidden="true"><?php echo $je ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>' : ''; ?></span>
                     </a>

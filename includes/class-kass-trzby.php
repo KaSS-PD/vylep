@@ -2,7 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 /**
- * Nástroj Tržby – evidencia uzávierok z ERP (tržby v hotovosti a kartou)
+ * Nástroj Prehľad tržieb – evidencia uzávierok z ERP (tržby v hotovosti a kartou)
  * a mesačný prehľad na tlač v podobe tlačiva „Prehľad tržieb“.
  *
  * Zadáva sa dátum, číslo uzávierky, suma Celkom a koľko z nej bolo kartou.

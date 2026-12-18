@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: KaSS Workspace
- * Description: Interné nástroje KaSS Prievidza na adrese /workspace/: Výlep plagátov (/workspace/vylep/), Štítky galéria (/workspace/galeria/), Tržby (/workspace/trzby/) a Workspace na prípravu podujatí – podklady, marketing, úlohy, tím (/workspace/).
- * Version: 1.15.1
+ * Description: Interné nástroje KaSS Prievidza na adrese /workspace/: Výlep plagátov (/workspace/vylep/), Štítky galéria (/workspace/galeria/), Prehľad tržieb (/workspace/trzby/) a Workspace na prípravu podujatí – podklady, marketing, úlohy, tím (/workspace/).
+ * Version: 1.15.2
  * Author: OZ Ars Preuge
  * Text Domain: kass-vylep
  * Requires at least: 5.8
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // priamy prístup zakázaný
 }
 
-define( 'KASS_VYLEP_VERSION', '1.15.1' );
+define( 'KASS_VYLEP_VERSION', '1.15.2' );
 define( 'KASS_VYLEP_FILE', __FILE__ );
 define( 'KASS_VYLEP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KASS_VYLEP_URL', plugin_dir_url( __FILE__ ) );
