@@ -1,4 +1,4 @@
-# Workspace (KaSS Prievidza)
+# KaSS Workspace
 
 WordPress plugin s internými nástrojmi KaSS Prievidza (predtým „Výlep plagátov“): evidencia výlepu plagátov, správu odberateľov, cenník a generovanie podkladov k fakturácii.
 

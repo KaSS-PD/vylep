@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Workspace
+ * Plugin Name: KaSS Workspace
  * Description: Interné nástroje KaSS Prievidza: evidencia výlepu plagátov, databáza odberateľov, cenník, generátor podkladu k fakturácii a týždenný zoznam plagátov, ktoré sa nesmú prelepiť. Ďalšie nástroje v menu pod názvom: Tržby, Štítky galéria.
- * Version: 1.13.0
+ * Version: 1.13.1
  * Author: OZ Ars Preuge
  * Text Domain: kass-vylep
  * Requires at least: 5.8
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // priamy prístup zakázaný
 }
 
-define( 'KASS_VYLEP_VERSION', '1.13.0' );
+define( 'KASS_VYLEP_VERSION', '1.13.1' );
 define( 'KASS_VYLEP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KASS_VYLEP_URL', plugin_dir_url( __FILE__ ) );
 

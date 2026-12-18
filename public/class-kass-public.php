@@ -248,7 +248,7 @@ class KASS_Vylep_Public {
                 <div class="kp-login-logo">
                     <svg width="52" height="52" viewBox="0 0 52 52" fill="none"><rect width="52" height="52" rx="12" fill="#1e3a5f"/><rect x="11" y="14" width="30" height="5" rx="2.5" fill="#fff"/><rect x="11" y="24" width="30" height="5" rx="2.5" fill="#fff"/><rect x="11" y="34" width="20" height="5" rx="2.5" fill="#fff"/></svg>
                 </div>
-                <h1 class="kp-login-title">Workspace</h1>
+                <h1 class="kp-login-title">KaSS Workspace</h1>
                 <p class="kp-login-sub">KaSS Prievidza — interný systém</p>
                 <?php if ( $chyba ) : ?><div class="kp-error"><?php echo esc_html( $chyba ); ?></div><?php endif; ?>
                 <form method="post" class="kp-login-form">
