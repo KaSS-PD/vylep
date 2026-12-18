@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * z GitHubu KaSS-PD, ktoré sú na webe nainštalované. Každý plugin si nechá svoju
  * položku aj podstránky (WordPress má v menu len dve úrovne), mení sa iba poradie
  * a popisok v menu – adresy stránok ostávajú rovnaké. Pluginy, ktoré majú stránku
- * v Nastaveniach (Oznam, Kalendár sync), majú v sekcii odkaz na ňu.
+ * v Nastaveniach (Kalendár sync), majú v sekcii odkaz na ňu.
  *
  * Ďalší plugin sa pridá cez filter 'kass_sekcia_pluginy'.
  */
@@ -20,9 +20,8 @@ class KASS_Vylep_Sekcia {
     /**
      * Položky sekcie v poradí. 'slug' = adresa stránky (admin.php?page=…),
      * 'nastavenia' = stránka je v Nastaveniach (options-general.php?page=…),
-     * 'pod' = stránka patrí pod inú položku (Oznam a Mail pod Workspace). Samostatnú položku
+     * 'pod' = stránka patrí pod inú položku (Mail pod Workspace). Samostatnú položku
      *         plugin presunieme medzi podstránky tej položky; adresa admin.php?page=… ostáva.
-     *         Oznam dostane vlastnú položku len vtedy, keď ešte beží starý plugin v Nastaveniach.
      */
     public static function pluginy() {
         return apply_filters( 'kass_sekcia_pluginy', array(
@@ -31,7 +30,6 @@ class KASS_Vylep_Sekcia {
             array( 'slug' => 'kss-ticketing', 'nazov' => 'Podujatia',         'plugin' => 'KaSS Workspace' ),
             array( 'slug' => 'github-plugin-sync', 'nazov' => 'Sync plug',    'plugin' => 'GitHub Plugin Sync' ),
             array( 'slug' => 'wcs-gcal-sync', 'nazov' => 'Kalendár sync',     'plugin' => 'WCS Google Calendar Sync', 'nastavenia' => true, 'ikona' => 'dashicons-calendar-alt' ),
-            array( 'slug' => 'kass-oznam',    'nazov' => 'Oznam',             'plugin' => 'KaSS Workspace', 'pod' => 'kassp', 'nastavenia' => true, 'ikona' => 'dashicons-megaphone' ),
             array( 'slug' => 'kmm-mail',      'nazov' => 'Mail',              'plugin' => 'KaSS Mail pre Claude', 'pod' => 'kassp' ),
         ) );
     }

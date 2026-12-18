@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: KaSS Workspace
- * Description: Interné nástroje KaSS Prievidza na adrese /workspace/: Výlep plagátov (/workspace/vylep/), Štítky galéria (/workspace/galeria/), Prehľad tržieb (/workspace/trzby/) Workspace na prípravu podujatí – podklady, marketing, úlohy, tím (/workspace/) a Podujatia – vstupenky, pokladňa, mapa miest, Google kalendár (v administrácii) a Oznam – upozornenie pred nákupom vstupeniek, shortcode [kass_vstupenky].
- * Version: 1.17.1
+ * Description: Interné nástroje KaSS Prievidza na adrese /workspace/: Výlep plagátov (/workspace/vylep/), Štítky galéria (/workspace/galeria/), Prehľad tržieb (/workspace/trzby/) Workspace na prípravu podujatí – podklady, marketing, úlohy, tím (/workspace/) a Podujatia – vstupenky, pokladňa, mapa miest, Google kalendár (v administrácii).
+ * Version: 1.18.0
  * Author: OZ Ars Preuge
  * Text Domain: kass-vylep
  * Requires at least: 5.8
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // priamy prístup zakázaný
 }
 
-define( 'KASS_VYLEP_VERSION', '1.17.1' );
+define( 'KASS_VYLEP_VERSION', '1.18.0' );
 define( 'KASS_VYLEP_FILE', __FILE__ );
 define( 'KASS_VYLEP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KASS_VYLEP_URL', plugin_dir_url( __FILE__ ) );
@@ -113,21 +113,14 @@ function kass_vylep_podujatia() {
 add_action( 'plugins_loaded', 'kass_vylep_podujatia', 5 );
 
 /**
- * Oznam (medzistránka pred predajom vstupeniek, shortcode [kass_vstupenky]) – do verzie 1.2.1
- * samostatný plugin „Kass Oznam“. Kým je starý plugin zapnutý, beží on; po jeho vypnutí prevezme
- * všetko tento plugin s tými istými nastaveniami v databáze. V menu je pod Workspace → Oznam.
+ * Oznam (medzistránka pred nákupom vstupeniek) je zrušený. Aby stránka s [kass_vstupenky]
+ * neukazovala shortcode ako text a staré odkazy ?podujatie=… fungovali, presmerujú priamo na predaj.
  */
-function kass_vylep_oznam() {
-    if ( function_exists( 'kass_oznam_defaults' ) ) {
-        add_action( 'admin_notices', function () {
-            if ( ! current_user_can( 'activate_plugins' ) ) { return; }
-            echo '<div class="notice notice-warning"><p><b>KaSS Workspace:</b> Oznam je už súčasťou tohto pluginu. Kým je zapnutý starý plugin „Kass Oznam“, beží ešte on. Keď ho <b>vypnete</b>, oznam aj stránka so shortcodom [kass_vstupenky] pobežia ďalej z KaSS Workspace (text a podujatia ostávajú) a nastavenia nájdete vo Workspace → Oznam.</p></div>';
-        } );
-        return;
+add_action( 'plugins_loaded', function () {
+    if ( ! function_exists( 'kass_oznam_defaults' ) ) {
+        require_once KASS_VYLEP_PATH . 'includes/vstupenky-presmerovanie.php';
     }
-    require_once KASS_VYLEP_PATH . 'oznam/oznam.php';
-}
-add_action( 'plugins_loaded', 'kass_vylep_oznam', 5 );
+}, 5 );
 
 register_deactivation_hook( __FILE__, function () {
     if ( class_exists( 'KSS_Activator' ) && defined( 'KSS_PLUGIN_DIR' ) && strpos( KSS_PLUGIN_DIR, KASS_VYLEP_PATH ) === 0 ) {
