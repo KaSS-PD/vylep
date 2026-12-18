@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KaSS Workspace
  * Description: Interné nástroje KaSS Prievidza: evidencia výlepu plagátov, databáza odberateľov, cenník, generátor podkladu k fakturácii a týždenný zoznam plagátov, ktoré sa nesmú prelepiť. Ďalšie nástroje v menu pod názvom: Tržby, Štítky galéria.
- * Version: 1.13.1
+ * Version: 1.14.0
  * Author: OZ Ars Preuge
  * Text Domain: kass-vylep
  * Requires at least: 5.8
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // priamy prístup zakázaný
 }
 
-define( 'KASS_VYLEP_VERSION', '1.13.1' );
+define( 'KASS_VYLEP_VERSION', '1.14.0' );
 define( 'KASS_VYLEP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KASS_VYLEP_URL', plugin_dir_url( __FILE__ ) );
 
@@ -24,6 +24,7 @@ require_once KASS_VYLEP_PATH . 'includes/class-kass-admin.php';
 require_once KASS_VYLEP_PATH . 'includes/class-kass-nastroje.php';
 require_once KASS_VYLEP_PATH . 'includes/class-kass-trzby.php';
 require_once KASS_VYLEP_PATH . 'includes/class-kass-stitky.php';
+require_once KASS_VYLEP_PATH . 'includes/class-kass-sekcia.php';
 require_once KASS_VYLEP_PATH . 'public/class-kass-public.php';
 
 /**
@@ -69,6 +70,7 @@ function kass_vylep_init() {
     KASS_Vylep_Nastroje::hooks();
     KASS_Vylep_Trzby::hooks();
     KASS_Vylep_Stitky::hooks();
+    KASS_Vylep_Sekcia::hooks();
     // Shortcode a frontend fungujú vždy (aj pre neprihlásených)
     $public = new KASS_Vylep_Public();
     $public->hooks();
