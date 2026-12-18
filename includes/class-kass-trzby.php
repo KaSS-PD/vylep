@@ -18,6 +18,7 @@ class KASS_Vylep_Trzby {
     public static function hooks() {
         add_action( 'wp_ajax_kass_trzby_ulozit',     array( __CLASS__, 'ajax_ulozit' ) );
         add_action( 'wp_ajax_kass_trzby_zmazat',     array( __CLASS__, 'ajax_zmazat' ) );
+        add_action( 'wp_ajax_kass_trzby_mesiac',     array( __CLASS__, 'ajax_mesiac' ) );
         add_action( 'wp_ajax_kass_trzby_nastavenia', array( __CLASS__, 'ajax_nastavenia' ) );
     }
 
@@ -183,6 +184,14 @@ class KASS_Vylep_Trzby {
         wp_send_json_success( self::riadok_js( $row ) );
     }
 
+    /** Uzávierky iného mesiaca – prepínanie mesiacov bez zmeny adresy stránky. */
+    public static function ajax_mesiac() {
+        self::over();
+        $m = sanitize_text_field( wp_unslash( $_POST['mesiac'] ?? '' ) );
+        if ( ! preg_match( '/^(20\d{2})-(0[1-9]|1[0-2])$/', $m ) ) { wp_send_json_error( 'Nesprávny mesiac.' ); }
+        wp_send_json_success( self::za_mesiac( $m ) );
+    }
+
     public static function ajax_zmazat() {
         self::over();
         global $wpdb;
@@ -217,9 +226,9 @@ class KASS_Vylep_Trzby {
 
     /* ===== STRÁNKA ===== */
 
+    /** Stránka vždy začína aktuálnym mesiacom; iné mesiace sa načítajú bez zmeny adresy (ajax_mesiac). */
     private function mesiac() {
-        $m = isset( $_GET['mesiac'] ) ? sanitize_text_field( wp_unslash( $_GET['mesiac'] ) ) : '';
-        return preg_match( '/^(20\d{2})-(0[1-9]|1[0-2])$/', $m ) ? $m : current_time( 'Y-m' );
+        return current_time( 'Y-m' );
     }
 
     /** Čierne logo KaSS na tlačivo ako data URI, aby bolo načítané hneď pri tlači. */
@@ -232,18 +241,15 @@ class KASS_Vylep_Trzby {
     public function render() {
         self::zabezpec_tabulku();
         $mesiac = $this->mesiac();
-        $ts     = strtotime( $mesiac . '-01' );
-        $pred   = date( 'Y-m', strtotime( '-1 month', $ts ) );
-        $po     = date( 'Y-m', strtotime( '+1 month', $ts ) );
         $nast   = self::nastavenia();
         $user   = wp_get_current_user();
         $sprava = current_user_can( 'manage_options' );
 
         ob_start(); ?>
         <div class="kt-mesiac">
-            <a class="kp-btn-ico" href="<?php echo esc_url( KASS_Vylep_Nastroje::url( 'trzby', array( 'mesiac' => $pred ) ) ); ?>" title="Predchádzajúci mesiac" aria-label="Predchádzajúci mesiac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+            <button type="button" class="kp-btn-ico" id="kt-pred" title="Predchádzajúci mesiac" aria-label="Predchádzajúci mesiac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
             <label class="kt-mesiac-lbl"><span id="kt-mesiac-nazov"></span><input type="month" id="kt-mesiac-inp" value="<?php echo esc_attr( $mesiac ); ?>" aria-label="Vybrať mesiac"></label>
-            <a class="kp-btn-ico" href="<?php echo esc_url( KASS_Vylep_Nastroje::url( 'trzby', array( 'mesiac' => $po ) ) ); ?>" title="Nasledujúci mesiac" aria-label="Nasledujúci mesiac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+            <button type="button" class="kp-btn-ico" id="kt-po" title="Nasledujúci mesiac" aria-label="Nasledujúci mesiac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
         <button class="kp-btn-ico" id="kt-tlac" type="button" title="Tlačiť mesačný prehľad (tlačivo)" aria-label="Tlačiť mesačný prehľad"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
         <?php if ( $sprava ) : ?>
@@ -326,7 +332,6 @@ class KASS_Vylep_Trzby {
             'nastavenia' => $nast,
             'pouzivatel' => $user->display_name,
             'logo'       => self::logo_tlac(),
-            'mesiacUrl'  => KASS_Vylep_Nastroje::url( 'trzby', array( 'mesiac' => '__M__' ) ),
         ), JSON_HEX_TAG | JSON_HEX_AMP ); ?>;
         <?php echo file_get_contents( KASS_VYLEP_PATH . 'public/js/trzby.js' ); ?>
         </script>

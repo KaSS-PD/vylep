@@ -1,4 +1,4 @@
-/* Nástroj Tržby – zoznam uzávierok za mesiac, pridávanie/úprava a tlač tlačiva „Prehľad tržieb“. */
+/* Nástroj Prehľad tržieb – zoznam uzávierok za mesiac, pridávanie/úprava a tlač tlačiva „Prehľad tržieb“. */
 (function () {
     var D = window.KASSTrzby;
     if (!D) { return; }
@@ -41,11 +41,43 @@
             .then(function (j) { if (!j || !j.success) { throw new Error((j && j.data) || 'Niečo sa nepodarilo.'); } return j.data; });
     }
 
-    var rok = parseInt(D.mesiac.slice(0, 4), 10), mes = parseInt(D.mesiac.slice(5, 7), 10);
-    var dniVMesiaci = new Date(rok, mes, 0).getDate();
-    document.getElementById('kt-mesiac-nazov').textContent = MESIACE[mes - 1] + ' ' + rok;
+    /* ===== Mesiac – prepína sa bez zmeny adresy, stránka vždy začína aktuálnym mesiacom ===== */
+    var rok, mes, dniVMesiaci;
+    var mNazov = document.getElementById('kt-mesiac-nazov');
     var mInp = document.getElementById('kt-mesiac-inp');
-    mInp.addEventListener('change', function () { if (/^\d{4}-\d{2}$/.test(mInp.value)) { location.href = D.mesiacUrl.replace('__M__', mInp.value); } });
+    function nastavMesiac(m) {
+        D.mesiac = m;
+        rok = parseInt(m.slice(0, 4), 10); mes = parseInt(m.slice(5, 7), 10);
+        dniVMesiaci = new Date(rok, mes, 0).getDate();
+        mNazov.textContent = MESIACE[mes - 1] + ' ' + rok;
+        mInp.value = m;
+    }
+    nastavMesiac(D.mesiac);
+    function posun(o) {
+        var x = rok * 12 + (mes - 1) + o;
+        return Math.floor(x / 12) + '-' + ('0' + (x % 12 + 1)).slice(-2);
+    }
+    var poradie = 0;
+    function prejdiNa(m) {
+        if (!/^\d{4}-\d{2}$/.test(m) || m === D.mesiac) { return; }
+        var moje = ++poradie;
+        post('kass_trzby_mesiac', { mesiac: m }).then(function (rows) {
+            if (moje !== poradie) { return; }
+            nastavMesiac(m);
+            zaznamy = rows || [];
+            // rozpísaný (neuložený) záznam ostáva; prázdny formulár dostane dátum z nového mesiaca
+            if (!f('id').value && !f('celkom').value) { f('datum').value = predvolenyDatum(); nastavSadzbu(); }
+            vykresli();
+        }).catch(function (err) { mInp.value = D.mesiac; ukaz(err.message, true); });
+    }
+    mInp.addEventListener('change', function () { prejdiNa(mInp.value); });
+    document.getElementById('kt-pred').addEventListener('click', function () { prejdiNa(posun(-1)); });
+    document.getElementById('kt-po').addEventListener('click', function () { prejdiNa(posun(1)); });
+    // stará adresa s ?mesiac=… sa v prehliadači zmení na čistú
+    if (window.history && history.replaceState && /[?&]mesiac=/.test(location.search)) {
+        var u = new URL(location.href); u.searchParams.delete('mesiac');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
 
     /* ===== Formulár ===== */
     function predvolenyDatum() {
