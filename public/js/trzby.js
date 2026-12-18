@@ -192,41 +192,53 @@
         zaznamy.forEach(function (z) { sadzby[z.sadzba] = 1; });
         var ks = Object.keys(sadzby);
         var dphLbl = ks.length > 1 ? 'DPH' : 'DPH ' + pct(ks.length ? ks[0] : sadzbaPre(D.mesiac + '-01'));
+        function e(n) { return eur(n) + '\u00a0€'; }
         var riadky = '';
         for (var den = 1; den <= dniVMesiaci; den++) {
             var dd = D.mesiac + '-' + ('0' + den).slice(-2);
             var vden = zaznamy.filter(function (z) { return z.datum === dd; });
             if (!vden.length) {
-                riadky += '<tr><td>' + den + '</td><td>' + mes + '</td><td></td><td></td><td></td><td class="n">0,00</td><td></td></tr>';
+                riadky += '<tr><td class="c">' + den + '</td><td class="c">' + mes + '</td><td></td><td></td><td></td><td class="n">' + e(0) + '</td><td></td></tr>';
             }
             vden.forEach(function (z) {
-                riadky += '<tr><td>' + den + '</td><td>' + mes + '</td><td>' + esc(z.cislo) + '</td>'
-                    + '<td class="n">' + eur(z.zaklad) + '</td><td class="n">' + eur(z.dph) + (ks.length > 1 ? ' (' + pct(z.sadzba) + ')' : '') + '</td>'
-                    + '<td class="n">' + eur(z.celkom) + '</td><td class="n">' + eur(z.kartou) + '</td></tr>';
+                riadky += '<tr><td class="c">' + den + '</td><td class="c">' + mes + '</td><td class="c">' + esc(z.cislo) + '</td>'
+                    + '<td class="n">' + e(z.zaklad) + '</td><td class="n">' + e(z.dph) + (ks.length > 1 ? ' (' + pct(z.sadzba) + ')' : '') + '</td>'
+                    + '<td class="n">' + e(z.celkom) + '</td><td class="n">' + e(z.kartou) + '</td></tr>';
             });
         }
         var s = sucty();
         var vypracoval = N.vypracoval || D.pouzivatel || '';
+        var kontakt = [N.telefon ? 'Tel. ' + esc(N.telefon) : '', esc(N.email || ''), esc(N.web || '')].filter(Boolean).join('<i>|</i>');
+        var ids = [N.ico ? 'IČO: ' + esc(N.ico) : '', N.dic ? 'DIČ: ' + esc(N.dic) : '', N.ic_dph ? 'IČ DPH: ' + esc(N.ic_dph) : ''].filter(Boolean).join('<i>|</i>');
         return '<!DOCTYPE html><html lang="sk"><head><meta charset="utf-8"><title>Prehľad tržieb – ' + MESIACE[mes - 1] + ' ' + rok + '</title><style>'
-            + '@page{size:A4 portrait;margin:12mm 14mm}'
-            + 'body{font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;color:#000;margin:0}'
-            + '.hl{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}'
-            + '.hl .org div{line-height:1.45}.hl .org .nadpis{font-weight:700;margin-top:8px}'
-            + '.hl table{border-collapse:collapse}.hl td{padding:1px 0 1px 10px;vertical-align:top}.hl td:first-child{text-align:right;color:#333}'
-            + 'table.t{width:100%;border-collapse:collapse;margin-top:6px}'
-            + '.t th,.t td{border:1px solid #000;padding:2px 5px;height:15px}'
-            + '.t th{background:#eee;font-weight:700;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-            + '.t td{text-align:center}.t td.n{text-align:right;white-space:nowrap}'
-            + '.t tfoot td{font-weight:700;background:#f3f3f3;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-            + '.podpis{display:flex;align-items:flex-end;gap:16px;margin-top:22px}.podpis .ciara{border-bottom:1px solid #000;width:60mm;height:18px}'
+            + '@page{size:A4 portrait;margin:11mm 14mm 10mm}'
+            + '*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}'
+            + 'body{font-family:"Times New Roman",Times,serif;font-size:11pt;color:#000;margin:0}'
+            + '.hlav{display:flex;align-items:center;gap:6mm;padding-bottom:3.5mm;border-bottom:2.4px solid #000}'
+            + '.hlav img{height:16mm;width:auto;display:block}'
+            + '.hlav .udaje{flex:1;border-left:1px solid #000;padding-left:6mm;font-size:9.5pt;line-height:1.4}'
+            + '.hlav .udaje .org{font-size:12.5pt;font-weight:700}'
+            + '.hlav i{font-style:normal;color:#777;padding:0 2.2mm}'
+            + '.titul{display:flex;justify-content:space-between;align-items:flex-end;margin:6mm 0 4.5mm}'
+            + '.titul h1{font-size:16pt;margin:0;font-weight:700}.titul .pod{font-size:9.5pt;margin-top:1mm;color:#333}'
+            + '.titul table{border-collapse:collapse}.titul td{padding:.6mm 0}.titul td:first-child{padding-right:6mm}'
+            + 'table.t{width:100%;border-collapse:collapse;table-layout:fixed;border:2.4px solid #000}'
+            + '.t th,.t td{border:1px solid #000;padding:0 4px;height:6.1mm;line-height:1.1}'
+            + '.t th{font-weight:700;text-align:center;vertical-align:middle;height:11mm;border-bottom:1.6px solid #000}'
+            + '.t td.c{text-align:center}.t td.n{text-align:right;white-space:nowrap}'
+            + '.t tfoot td{font-weight:700;border-top:1.6px solid #000}'
+            + '.podpis{display:grid;grid-template-columns:30mm 1fr 65mm;align-items:end;margin-top:9mm}.podpis .ciara{border-bottom:1px solid #000;height:5mm}'
             + '</style></head><body>'
-            + '<div class="hl"><div class="org"><div><b>' + esc(N.organizacia) + '</b></div><div>' + esc(N.adresa) + '</div><div class="nadpis">' + esc(N.nadpis) + '</div></div>'
-            + '<table><tr><td>IČO:</td><td>' + esc(N.ico) + '</td></tr><tr><td>DIČ:</td><td>' + esc(N.dic) + '</td></tr><tr><td>IČ DPH:</td><td>' + esc(N.ic_dph) + '</td></tr>'
-            + '<tr><td>Útvar:</td><td>' + esc(N.utvar) + '</td></tr><tr><td>Obdobie:</td><td><b>' + MESIACE[mes - 1] + ' ' + rok + '</b></td></tr></table></div>'
-            + '<table class="t"><thead><tr><th>Deň</th><th>Mesiac</th><th>Číslo uzávierky</th><th>Základ dane</th><th>' + dphLbl + '</th><th>Celkom</th><th>Z toho platba kartou</th></tr></thead>'
+            + '<div class="hlav">' + (D.logo ? '<img src="' + D.logo + '" alt="KaSS">' : '')
+            + '<div class="udaje"><div class="org">' + esc(N.organizacia) + '</div><div>' + esc(N.adresa) + '</div>'
+            + (kontakt ? '<div>' + kontakt + '</div>' : '') + (ids ? '<div>' + ids + '</div>' : '') + '</div></div>'
+            + '<div class="titul"><div><h1>' + esc(N.nadpis) + '</h1><div class="pod">Prehľad denných uzávierok</div></div>'
+            + '<table><tr><td>Útvar:</td><td><b>' + esc(N.utvar) + '</b></td></tr><tr><td>Obdobie:</td><td><b>' + MESIACE[mes - 1] + ' ' + rok + '</b></td></tr></table></div>'
+            + '<table class="t"><colgroup><col style="width:8.5%"><col style="width:10.5%"><col style="width:15%"><col style="width:16.5%"><col style="width:16%"><col style="width:16%"><col style="width:17.5%"></colgroup>'
+            + '<thead><tr><th>Deň</th><th>Mesiac</th><th>Číslo<br>uzávierky</th><th>Základ dane</th><th>' + dphLbl + '</th><th>Celkom</th><th>Z toho platba<br>kartou</th></tr></thead>'
             + '<tbody>' + riadky + '</tbody>'
-            + '<tfoot><tr><td colspan="3" style="text-align:left">Spolu</td><td class="n">' + eur(s.zaklad) + '</td><td class="n">' + eur(s.dph) + '</td><td class="n">' + eur(s.celkom) + '</td><td class="n">' + eur(s.kartou) + '</td></tr></tfoot></table>'
-            + '<div class="podpis"><span>Vypracoval:</span><b>' + esc(vypracoval) + '</b><span class="ciara"></span></div>'
+            + '<tfoot><tr><td colspan="3">Spolu</td><td class="n">' + e(s.zaklad) + '</td><td class="n">' + e(s.dph) + '</td><td class="n">' + e(s.celkom) + '</td><td class="n">' + e(s.kartou) + '</td></tr></tfoot></table>'
+            + '<div class="podpis"><span>Vypracoval:</span><span>' + esc(vypracoval) + '</span><span class="ciara"></span></div>'
             + '</body></html>';
     }
     document.getElementById('kt-tlac').addEventListener('click', function () {
@@ -239,7 +251,14 @@
         document.body.appendChild(fr);
         var doc = fr.contentWindow.document;
         doc.open(); doc.write(tlacivoHtml()); doc.close();
-        setTimeout(function () { fr.contentWindow.focus(); fr.contentWindow.print(); }, 150);
+        // Počká na logo, aby bolo na vytlačenom hárku
+        var zaciatok = Date.now();
+        (function tlac() {
+            var obr = doc.images, hotovo = true;
+            for (var i = 0; i < obr.length; i++) { if (!obr[i].complete) { hotovo = false; } }
+            if (!hotovo && Date.now() - zaciatok < 3000) { setTimeout(tlac, 80); return; }
+            fr.contentWindow.focus(); fr.contentWindow.print();
+        })();
     });
 
     /* ===== Nastavenia (len správca) ===== */
@@ -247,7 +266,7 @@
     if (modal) {
         var nf = document.getElementById('kt-nast-form');
         document.getElementById('kt-nast-btn').addEventListener('click', function () {
-            ['organizacia', 'adresa', 'ico', 'dic', 'ic_dph', 'utvar', 'nadpis', 'vypracoval'].forEach(function (k) { nf.elements[k].value = N[k] || ''; });
+            ['organizacia', 'adresa', 'ico', 'dic', 'ic_dph', 'telefon', 'email', 'web', 'utvar', 'nadpis', 'vypracoval'].forEach(function (k) { nf.elements[k].value = N[k] || ''; });
             nf.elements.sadzby.value = (N.sadzby || []).map(function (r) { return r.od + ' ' + r.sadzba; }).join('\n');
             modal.hidden = false;
         });
@@ -258,7 +277,7 @@
         nf.addEventListener('submit', function (e) {
             e.preventDefault();
             var data = {};
-            ['organizacia', 'adresa', 'ico', 'dic', 'ic_dph', 'utvar', 'nadpis', 'vypracoval', 'sadzby'].forEach(function (k) { data[k] = nf.elements[k].value; });
+            ['organizacia', 'adresa', 'ico', 'dic', 'ic_dph', 'telefon', 'email', 'web', 'utvar', 'nadpis', 'vypracoval', 'sadzby'].forEach(function (k) { data[k] = nf.elements[k].value; });
             post('kass_trzby_nastavenia', data).then(function (n) {
                 N = n; zavri(); nastavSadzbu(); dopocitaj(); ukaz('Nastavenia uložené.');
             }).catch(function (err) { window.alert(err.message); });
