@@ -34,6 +34,7 @@ Vľavo hore na stránke aplikácie je logo KaSS a za ním názov nástroja. Klik
 - **Štítky galéria** – `/workspace/galeria/`, štítky k dielam pre Galériu Imricha Vysočana (A4, 2 × 7, 105 × 42 mm) z textu, Wordu, Excelu alebo CSV, náhľad hárkov a PDF. Písmo Trebuchet MS (obyčajné aj tučné) sa raz nahrá pretiahnutím .ttf do nástroja; uloží sa do `uploads/kass-vylep/pisma`, nie do repozitára.
 
 - **Workspace** – `/workspace/`, aplikácia na prípravu podujatí (podklady, marketing, úlohy, tím), prenesená z pluginu „KaSS – pracovný priestor“ do priečinka `workspace/` (popis v `workspace/CLAUDE.md`). Otvorí ju len administrátor a rola „Tím KaSS“; ostatní túto položku v menu nevidia. Kým je zapnutý starý plugin pracovného priestoru, Workspace sa z tohto pluginu nenačíta a beží na starej adrese `/priestor/`.
+- **Podujatia** – v administrácii (KaSS → Podujatia): vstupenky, pokladňa, priestory a mapa miest, blokovania, uzávierky a synchronizácia do Google kalendára. Do verzie 1.3.0 samostatný plugin „KaSS podujatia“ (KaSS-PD/podujatia), teraz v priečinku `podujatia/`. Tabuľky `wp_kss_*` a nastavenia ostávajú tie isté. Kým je zapnutý starý plugin, podujatia sa z tohto pluginu nenačítajú. V menu nástrojov je odkaz pre tých, čo smú spravovať podujatia.
 
 Ak WordPress nepoužíva „pekné“ adresy, nástroj je na `/?page_id=…&nastroj=trzby`.
 

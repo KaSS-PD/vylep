@@ -57,6 +57,14 @@ class KASS_Vylep_Nastroje {
                 'adresa' => 'galeria',
                 'trieda' => 'KASS_Vylep_Stitky',
             ),
+            'podujatia' => array(
+                'nazov' => 'Podujatia',
+                'popis' => 'Vstupenky, pokladňa, mapa miest a Google kalendár',
+                'ikona' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg>',
+                'cap'   => 'kss_manage', // správa podujatí v administrácii (administrátor, editor, personál)
+                'odkaz' => admin_url( 'admin.php?page=kss-ticketing' ),
+                'len_ak' => 'KSS_VERSION', // položka je v menu, len keď podujatia bežia
+            ),
         );
         return apply_filters( 'kass_vylep_nastroje', $n );
     }
@@ -240,7 +248,7 @@ class KASS_Vylep_Nastroje {
                 <svg class="kp-nastroj-sipka" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
             <div class="kp-nastroj-drop" role="menu">
-                <?php foreach ( $n as $slug => $t ) : if ( ! empty( $t['cap'] ) && ! current_user_can( $t['cap'] ) ) { continue; } $je = ( $slug === $aktivny ); ?>
+                <?php foreach ( $n as $slug => $t ) : if ( ! empty( $t['cap'] ) && ! current_user_can( $t['cap'] ) ) { continue; } if ( ! empty( $t['len_ak'] ) && ! defined( $t['len_ak'] ) ) { continue; } $je = ( $slug === $aktivny ); ?>
                     <a class="kp-nastroj-opt<?php echo $je ? ' kp-nastroj-je' : ''; ?>" role="menuitem" href="<?php echo esc_url( self::url( $slug ) ); ?>"<?php echo $je ? ' aria-current="page"' : ''; ?>>
                         <span class="kp-nastroj-ico"><?php echo $t['ikona']; // statické SVG z kódu pluginu ?></span>
                         <span class="kp-nastroj-txt">

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: KaSS Workspace
- * Description: Interné nástroje KaSS Prievidza na adrese /workspace/: Výlep plagátov (/workspace/vylep/), Štítky galéria (/workspace/galeria/), Prehľad tržieb (/workspace/trzby/) a Workspace na prípravu podujatí – podklady, marketing, úlohy, tím (/workspace/).
- * Version: 1.15.4
+ * Description: Interné nástroje KaSS Prievidza na adrese /workspace/: Výlep plagátov (/workspace/vylep/), Štítky galéria (/workspace/galeria/), Prehľad tržieb (/workspace/trzby/) Workspace na prípravu podujatí – podklady, marketing, úlohy, tím (/workspace/) a Podujatia – vstupenky, pokladňa, mapa miest, Google kalendár (v administrácii).
+ * Version: 1.16.0
  * Author: OZ Ars Preuge
  * Text Domain: kass-vylep
  * Requires at least: 5.8
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // priamy prístup zakázaný
 }
 
-define( 'KASS_VYLEP_VERSION', '1.15.4' );
+define( 'KASS_VYLEP_VERSION', '1.16.0' );
 define( 'KASS_VYLEP_FILE', __FILE__ );
 define( 'KASS_VYLEP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KASS_VYLEP_URL', plugin_dir_url( __FILE__ ) );
@@ -95,4 +95,26 @@ function kass_vylep_workspace() {
 }
 add_action( 'plugins_loaded', 'kass_vylep_workspace', 5 );
 
-register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );
+/**
+ * Podujatia (vstupenky, pokladňa, mapa miest, Google kalendár) – do verzie 1.3.0 samostatný plugin
+ * „KaSS podujatia“. Kým je starý plugin zapnutý, beží on a tento modul sa nenačíta; po jeho
+ * vypnutí prevezme všetko tento plugin s tými istými tabuľkami a nastaveniami v databáze.
+ */
+function kass_vylep_podujatia() {
+    if ( defined( 'KSS_VERSION' ) ) {
+        add_action( 'admin_notices', function () {
+            if ( ! current_user_can( 'activate_plugins' ) ) { return; }
+            echo '<div class="notice notice-warning"><p><b>KaSS Workspace:</b> Podujatia sú už súčasťou tohto pluginu. Kým je zapnutý starý plugin „KaSS podujatia“, beží ešte on. Keď ho <b>vypnete</b>, podujatia, vstupenky, pokladňa aj Google kalendár pobežia ďalej z KaSS Workspace (dáta ostávajú v databáze).</p></div>';
+        } );
+        return;
+    }
+    require_once KASS_VYLEP_PATH . 'podujatia/podujatia.php';
+}
+add_action( 'plugins_loaded', 'kass_vylep_podujatia', 5 );
+
+register_deactivation_hook( __FILE__, function () {
+    if ( class_exists( 'KSS_Activator' ) && defined( 'KSS_PLUGIN_DIR' ) && strpos( KSS_PLUGIN_DIR, KASS_VYLEP_PATH ) === 0 ) {
+        KSS_Activator::deactivate(); // zruší naplánované úlohy podujatí, tabuľky ostávajú
+    }
+    flush_rewrite_rules();
+} );
