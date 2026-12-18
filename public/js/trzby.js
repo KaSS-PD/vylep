@@ -213,7 +213,7 @@
             + '@page{size:A4 portrait;margin:11mm 14mm 10mm}'
             + '*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}'
             + 'body{font-family:"Times New Roman",Times,serif;font-size:11pt;color:#000;margin:0}'
-            + '.hlav{display:flex;align-items:center;gap:5mm;padding-bottom:3.5mm;border-bottom:2.4px solid #000}'
+            + '.hlav{display:flex;align-items:center;gap:5mm;padding-bottom:3.5mm;border-bottom:1px solid #000}'
             + '.hlav img{height:10mm;width:auto;display:block}'
             + '.hlav .udaje{flex:1;border-left:1px solid #000;padding-left:5mm;font-size:9.5pt;line-height:1.4}'
             + '.hlav .udaje .org{font-size:12.5pt;font-weight:700}'
