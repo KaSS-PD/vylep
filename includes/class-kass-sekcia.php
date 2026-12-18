@@ -62,7 +62,7 @@ class KASS_Vylep_Sekcia {
     public static function menu() {
         global $menu;
         add_menu_page( 'KaSS', 'KaSS', 'read', self::HLAVA, array( __CLASS__, 'stranka' ), 'dashicons-building', '2.9' );
-        $menu['2.91'] = array( '', 'read', self::SEP, '', 'wp-menu-separator' );
+        $menu['2.91'] = array( '', 'read', self::SEP, '', 'wp-menu-separator kass-sekcia-ciara', 'kass-sekcia-ciara' );
 
         foreach ( self::pluginy() as $p ) {
             if ( ! empty( $p['nastavenia'] ) ) {
@@ -107,6 +107,8 @@ class KASS_Vylep_Sekcia {
         #adminmenu li.kass-sekcia-hlava .wp-menu-arrow { display: none; }
         #adminmenu li.kass-sekcia-hlava > a .wp-menu-name { padding: 10px 12px 4px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #a7aaad !important; }
         .folded #adminmenu li.kass-sekcia-hlava { display: none; }
+        #adminmenu li.kass-sekcia-ciara { height: auto; margin: 6px 0; }
+        #adminmenu li.kass-sekcia-ciara div.separator { height: 1px; margin: 0 12px; padding: 0; background: rgba(240, 246, 252, .3); }
         </style>
         <script>
         document.addEventListener( 'DOMContentLoaded', function () {
