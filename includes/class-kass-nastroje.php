@@ -2,21 +2,29 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 /**
- * Nástroje na stránke aplikácie (shortcode [kass_plagat]).
+ * Nástroje KaSS Workspace (shortcode [kass_plagat] na stránke s nástrojmi).
  *
  * Vľavo hore je logo a za ním názov aktuálneho nástroja. Klik na názov otvorí
  * rolovacie menu, v ktorom sa prepína medzi nástrojmi. Každý nástroj má vlastnú adresu:
- *   /plagaty/          → Výlep plagátov (ako doteraz, aj /plagaty/2026/)
- *   /plagaty/trzby/    → Tržby
- *   /plagaty/stitky/   → Štítky galéria
+ *   /workspace/vylep/    → Výlep plagátov (aj /workspace/vylep/2026/; berie aj /workspace/výlep/)
+ *   /workspace/galeria/  → Štítky galéria
+ *   /workspace/trzby/    → Tržby
+ *   /workspace/          → Workspace (aplikácia pracovného priestoru, posledná položka menu)
+ * Adresy obsluhuje stránka WordPressu so shortcodom (doteraz /plagaty/); jej vlastná adresa
+ * a staré /plagaty/trzby/, /plagaty/stitky/ sa presmerujú na nové.
  * (bez „pekných“ adries WordPressu: /plagaty/?nastroj=trzby)
  *
  * Nový nástroj sa pridá cez filter 'kass_vylep_nastroje' – stačí doplniť položku
- * s názvom, popisom, ikonkou a triedou, ktorá má metódy render() a (voliteľne) assets().
+ * s názvom, popisom, ikonkou, adresou a triedou, ktorá má metódy render() a (voliteľne) assets().
+ * Položka s kľúčom 'odkaz' je len odkaz v menu (napr. Workspace).
  */
 class KASS_Vylep_Nastroje {
 
     const QV = 'kass_nastroj';
+    /** Query var, ktorým sa označí, že stránka prišla cez novú adresu /workspace/… */
+    const QV_WS = 'kass_ws';
+    /** Základ adries. */
+    const ZAKLAD = 'workspace';
 
     /** Zoznam nástrojov v poradí, v akom sú v menu. */
     public static function zoznam() {
@@ -25,19 +33,29 @@ class KASS_Vylep_Nastroje {
                 'nazov' => 'Výlep plagátov',
                 'popis' => 'Evidencia výlepov, faktúry a čo neprelepiť',
                 'ikona' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><path d="M7 10v2M10 10v2M14 10v2M17 10v2"/><path d="M12 12v2"/><rect x="10.5" y="14" width="3" height="7" rx="1"/></svg>',
+                'adresa' => 'vylep',
                 'trieda' => '', // vykresľuje KASS_Vylep_Public::render_tabulka()
             ),
             'trzby' => array(
                 'nazov' => 'Tržby',
                 'popis' => 'Uzávierky z ERP a mesačný prehľad na tlač',
                 'ikona' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>',
+                'adresa' => 'trzby',
                 'trieda' => 'KASS_Vylep_Trzby',
             ),
             'stitky' => array(
                 'nazov' => 'Štítky galéria',
                 'popis' => 'Štítky k dielam pre galériu',
                 'ikona' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+                'adresa' => 'galeria',
                 'trieda' => 'KASS_Vylep_Stitky',
+            ),
+            'workspace' => array(
+                'nazov' => 'Workspace',
+                'popis' => 'Podujatia, podklady, úlohy a tím',
+                'ikona' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+                'cap'   => defined( 'KASSP_CAP' ) ? KASSP_CAP : 'read', // aplikáciu otvorí len administrátor a rola „Tím KaSS“
+                'odkaz' => function_exists( 'kassp_app_url' ) ? kassp_app_url() : home_url( '/' . self::ZAKLAD . '/' ),
             ),
         );
         return apply_filters( 'kass_vylep_nastroje', $n );
@@ -47,10 +65,13 @@ class KASS_Vylep_Nastroje {
         add_filter( 'query_vars', array( __CLASS__, 'query_vars' ) );
         add_action( 'init', array( __CLASS__, 'rewrite' ) );
         add_filter( 'request', array( __CLASS__, 'over_stranku' ) );
+        add_filter( 'redirect_canonical', array( __CLASS__, 'bez_kanonickeho' ) );
+        add_action( 'template_redirect', array( __CLASS__, 'presmeruj_stare' ), 1 );
     }
 
     public static function query_vars( $vars ) {
         $vars[] = self::QV;
+        $vars[] = self::QV_WS;
         return $vars;
     }
 
@@ -58,24 +79,101 @@ class KASS_Vylep_Nastroje {
     private static function slugy_navyse() {
         $s = array();
         foreach ( array_keys( self::zoznam() ) as $slug ) {
-            if ( $slug !== 'vylep' ) { $s[] = preg_quote( $slug, '#' ); }
+            if ( $slug !== 'vylep' && ! self::je_odkaz( $slug ) ) { $s[] = preg_quote( $slug, '#' ); }
         }
         return $s;
     }
 
+    /** Je položka menu len odkaz (nie nástroj na tejto stránke)? */
+    private static function je_odkaz( $slug ) {
+        $n = self::zoznam();
+        return ! empty( $n[ $slug ]['odkaz'] );
+    }
+
     /**
-     * Adresa /<stránka>/<nástroj>/ → stránka s nástrojom.
-     * Pravidlá sa prepíšu raz, keď pribudne alebo ubudne nástroj (aj po aktualizácii cez WP Pusher).
+     * ID stránky so shortcodom [kass_plagat], ktorá nástroje vykresľuje (doteraz /plagaty/).
+     * Pamätá sa vo voľbe, aby sa nehľadala pri každej návšteve.
+     */
+    public static function stranka_id() {
+        static $id = null;
+        if ( $id !== null ) { return $id; }
+        $id  = (int) get_option( 'kass_ws_stranka' );
+        $ok  = false;
+        if ( $id ) {
+            $p  = get_post( $id );
+            $ok = $p && $p->post_type === 'page' && $p->post_status === 'publish' && has_shortcode( $p->post_content, 'kass_plagat' );
+        }
+        if ( ! $ok ) {
+            $id = 0;
+            $kandidati = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 's' => 'kass_plagat', 'numberposts' => 20, 'orderby' => 'ID', 'order' => 'ASC' ) );
+            foreach ( $kandidati as $p ) {
+                if ( has_shortcode( $p->post_content, 'kass_plagat' ) ) { $id = (int) $p->ID; break; }
+            }
+            update_option( 'kass_ws_stranka', $id );
+        }
+        return $id;
+    }
+
+    /**
+     * Adresy /workspace/vylep/, /workspace/galeria/, /workspace/trzby/ → stránka s nástrojom.
+     * Staré /<stránka>/<nástroj>/ (napr. /plagaty/trzby/) ostávajú, aby sa dali presmerovať.
+     * Pravidlá sa prepíšu raz, keď sa zmenia (aj po aktualizácii pluginu).
      */
     public static function rewrite() {
+        $id = self::stranka_id();
+        if ( $id ) {
+            $z = '^' . self::ZAKLAD . '/';
+            $q = 'index.php?page_id=' . $id . '&' . self::QV_WS . '=1&' . self::QV . '=';
+            foreach ( self::zoznam() as $slug => $t ) {
+                if ( ! empty( $t['odkaz'] ) || empty( $t['adresa'] ) ) { continue; }
+                $vzor = preg_quote( $t['adresa'], '#' );
+                if ( $slug === 'vylep' ) {
+                    $vzor = '(?:vylep|výlep)';
+                    add_rewrite_rule( $z . $vzor . '/([0-9]{4})/?$', $q . $slug . '&page=$matches[1]', 'top' );
+                }
+                add_rewrite_rule( $z . $vzor . '/?$', $q . $slug, 'top' );
+            }
+        }
         $slugy = self::slugy_navyse();
-        if ( ! $slugy ) { return; }
-        add_rewrite_rule( '^(.+?)/(' . implode( '|', $slugy ) . ')/?$', 'index.php?pagename=$matches[1]&' . self::QV . '=$matches[2]', 'top' );
-        $verzia = md5( implode( ',', $slugy ) . '|1' );
+        if ( $slugy ) {
+            add_rewrite_rule( '^(.+?)/(' . implode( '|', $slugy ) . ')/?$', 'index.php?pagename=$matches[1]&' . self::QV . '=$matches[2]', 'top' );
+        }
+        $adresy = array();
+        foreach ( self::zoznam() as $t ) { if ( ! empty( $t['adresa'] ) ) { $adresy[] = $t['adresa']; } }
+        $verzia = md5( implode( ',', $slugy ) . '|' . implode( ',', $adresy ) . '|' . $id . '|ws1' );
         if ( get_option( 'kass_vylep_rewrite' ) !== $verzia ) {
             flush_rewrite_rules( false );
             update_option( 'kass_vylep_rewrite', $verzia );
         }
+    }
+
+    /** Na nových adresách WordPress nepresmerúva na „kanonickú“ adresu stránky. */
+    public static function bez_kanonickeho( $url ) {
+        return get_query_var( self::QV_WS ) ? false : $url;
+    }
+
+    /**
+     * Stará adresa stránky s nástrojmi (/plagaty/, /plagaty/2026/, /plagaty/trzby/, /plagaty/stitky/,
+     * ?rok=, ?nastroj=) → nová adresa /workspace/… so zachovanými ďalšími parametrami (napr. ?mesiac=).
+     */
+    public static function presmeruj_stare() {
+        if ( get_query_var( self::QV_WS ) || ! get_option( 'permalink_structure' ) ) { return; }
+        if ( ! empty( $_SERVER['REQUEST_METHOD'] ) && $_SERVER['REQUEST_METHOD'] !== 'GET' ) { return; }
+        $id = self::stranka_id();
+        if ( ! $id || ! is_page( $id ) ) { return; }
+        $nastroj = self::aktualny();
+        $ciel    = self::url( $nastroj );
+        if ( $nastroj === 'vylep' ) {
+            $rok = (int) get_query_var( 'page' );
+            if ( ! ( $rok >= 2000 && $rok <= 2100 ) ) { $rok = isset( $_GET['rok'] ) ? (int) $_GET['rok'] : 0; }
+            if ( $rok >= 2000 && $rok <= 2100 ) { $ciel = self::rok_url( $rok ); }
+        }
+        $ostatne = wp_unslash( $_GET );
+        unset( $ostatne['nastroj'], $ostatne['rok'], $ostatne['page_id'], $ostatne[ self::QV ], $ostatne[ self::QV_WS ] );
+        $ostatne = array_filter( $ostatne, 'is_scalar' );
+        if ( $ostatne ) { $ciel = add_query_arg( array_map( 'rawurlencode', $ostatne ), $ciel ); }
+        wp_safe_redirect( $ciel, 302 );
+        exit;
     }
 
     /**
@@ -96,7 +194,7 @@ class KASS_Vylep_Nastroje {
         $slug = get_query_var( self::QV );
         if ( ! $slug && isset( $_GET['nastroj'] ) ) { $slug = sanitize_key( wp_unslash( $_GET['nastroj'] ) ); }
         $n = self::zoznam();
-        return ( $slug && isset( $n[ $slug ] ) ) ? $slug : 'vylep';
+        return ( $slug && isset( $n[ $slug ] ) && empty( $n[ $slug ]['odkaz'] ) ) ? $slug : 'vylep';
     }
 
     /** Objekt nástroja (alebo null pre výlep). */
@@ -108,17 +206,26 @@ class KASS_Vylep_Nastroje {
         return $cache[ $slug ];
     }
 
-    /** Adresa nástroja na stránke aplikácie. */
+    /** Adresa nástroja: /workspace/<adresa>/ (bez pekných adries ?nastroj= na stránke s nástrojmi). */
     public static function url( $slug, $args = array() ) {
-        $zaklad = get_permalink();
-        if ( $slug === 'vylep' ) {
-            $url = $zaklad;
-        } elseif ( get_option( 'permalink_structure' ) && strpos( $zaklad, '?' ) === false ) {
-            $url = trailingslashit( $zaklad ) . user_trailingslashit( $slug );
+        $n = self::zoznam();
+        if ( ! empty( $n[ $slug ]['odkaz'] ) ) { return $n[ $slug ]['odkaz']; }
+        $adresa = ! empty( $n[ $slug ]['adresa'] ) ? $n[ $slug ]['adresa'] : $slug;
+        $id     = self::stranka_id();
+        if ( get_option( 'permalink_structure' ) && $id ) {
+            $url = home_url( user_trailingslashit( '/' . self::ZAKLAD . '/' . $adresa ) );
         } else {
-            $url = add_query_arg( 'nastroj', $slug, $zaklad );
+            $zaklad = $id ? get_permalink( $id ) : get_permalink();
+            $url    = $slug === 'vylep' ? $zaklad : add_query_arg( 'nastroj', $slug, $zaklad );
         }
         return $args ? add_query_arg( $args, $url ) : $url;
+    }
+
+    /** Adresa výlepu pre daný rok, napr. /workspace/vylep/2026/. */
+    public static function rok_url( $rok ) {
+        $url = self::url( 'vylep' );
+        if ( strpos( $url, '?' ) !== false ) { return add_query_arg( 'rok', (int) $rok, $url ); }
+        return trailingslashit( $url ) . user_trailingslashit( (string) (int) $rok, 'single_paged' );
     }
 
     /** Ľavá časť hlavičky: logo a názov nástroja s rolovacím menu. */
@@ -133,7 +240,7 @@ class KASS_Vylep_Nastroje {
                 <svg class="kp-nastroj-sipka" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
             <div class="kp-nastroj-drop" role="menu">
-                <?php foreach ( $n as $slug => $t ) : $je = ( $slug === $aktivny ); ?>
+                <?php foreach ( $n as $slug => $t ) : if ( ! empty( $t['cap'] ) && ! current_user_can( $t['cap'] ) ) { continue; } $je = ( $slug === $aktivny ); ?>
                     <a class="kp-nastroj-opt<?php echo $je ? ' kp-nastroj-je' : ''; ?>" role="menuitem" href="<?php echo esc_url( self::url( $slug ) ); ?>"<?php echo $je ? ' aria-current="page"' : ''; ?>>
                         <span class="kp-nastroj-ico"><?php echo $t['ikona']; // statické SVG z kódu pluginu ?></span>
                         <span class="kp-nastroj-txt">

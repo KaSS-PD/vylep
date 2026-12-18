@@ -24,7 +24,7 @@ class KASS_Vylep_Sekcia {
     public static function pluginy() {
         return apply_filters( 'kass_sekcia_pluginy', array(
             array( 'slug' => 'kass-vylep',    'nazov' => 'Výlep plagátov',    'plugin' => 'KaSS Workspace' ),
-            array( 'slug' => 'kassp',         'nazov' => 'Pracovný priestor', 'plugin' => 'KaSS – pracovný priestor' ),
+            array( 'slug' => 'kassp',         'nazov' => 'Workspace',         'plugin' => 'KaSS Workspace' ),
             array( 'slug' => 'kss-ticketing', 'nazov' => 'Podujatia',         'plugin' => 'KaSS podujatia' ),
             array( 'slug' => 'kmm-mail',      'nazov' => 'Moje maily',        'plugin' => 'KaSS Mail pre Claude' ),
             array( 'slug' => 'github-plugin-sync', 'nazov' => 'Sync plug',    'plugin' => 'GitHub Plugin Sync' ),

@@ -1,0 +1,67 @@
+/* ===== Karty a plochy: panel, hlavná karta, galéria, nástenka, pruh súhrnov, oznámenie, prázdny stav – DIZAJN 6, 13 ===== */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:var(--shadow);min-width:0}
+.panel>.spread:first-child{margin-bottom:8px}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:20px;overflow:hidden}
+.strip>div{padding:14px 18px;border-right:1px solid var(--line);margin-right:-1px}
+.strip b{display:block;font-size:27px;font-weight:750;font-variation-settings:"wdth" 75;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strip span{font-size:13px;color:var(--muted)}
+.tools.frow{margin-top:-6px}
+.tools .fsearch{margin-left:auto;width:240px}
+.tools.frow select{width:180px;max-width:180px;text-overflow:ellipsis}
+.hero{position:relative;padding:20px 24px 20px 30px;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin-bottom:20px;overflow:hidden}
+.hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--pc,var(--accent))}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 24px;margin-top:16px}
+.facts.evf{grid-template-columns:1fr;gap:14px}
+.evfi{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start}   /* dátum a miesto v hlavičke podujatia: ikona pred údajom */
+.facts .evfi .evic{display:flex;height:21px;align-items:center;color:var(--muted)}
+.evfi .evic svg{width:18px;height:18px;display:block}
+.facts .evfi .evrel{display:inline;font-size:13px}   /* „o 17 dní“ hneď za dátumom (od 2.1.2) */
+.facts span{display:block;font-size:12px;color:var(--muted)}
+.facts b{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding-bottom:8px;align-items:start}
+.col{background:var(--surface2);border-radius:12px;padding:10px;min-height:140px}
+.col>h3{font-size:14px;margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.col>h3 span{color:var(--muted);font-weight:500}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:8px;cursor:pointer;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--muted)}
+.card .ct{font-weight:600;margin-bottom:5px;word-break:break-word;line-height:1.35}
+.card .cm{display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center;font-size:12px;color:var(--muted)}
+.col.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+.qa{width:100%;margin-bottom:8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.notice{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:18px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow)}
+.gcard:hover{border-color:var(--muted)}
+.gimg{aspect-ratio:16/9;position:relative}
+.gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gbody{padding:8px 12px 9px}
+.gbody b{display:block;font-size:14.5px;font-weight:600;line-height:1.35}
+.gbody .cm:not(:empty){margin-top:4px}
+.gbody .gl{font-size:12.5px}
+.gcard .cm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gnew{all:unset;cursor:pointer;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;min-height:120px;color:var(--muted);font-weight:600}
+.gnew:hover{color:var(--ink);border-color:var(--muted)}
+/* „Načítať výzvu / žiadosť / zmluvu“ (od 2.1.14): čiarkované políčko na celú šírku zoznamu, dá sa naň pretiahnuť PDF */
+.gnew.aidrop{width:100%;box-sizing:border-box;min-height:0;padding:16px 14px;margin:10px 0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.gnew.aidrop b{color:var(--ink)}.gnew.aidrop small{font-weight:400;font-size:12.5px}
+.gnew.aidrop.ddrop{border-color:var(--accent);border-style:solid;background:var(--accent-soft);color:var(--accent)}
+.gnew.aidrop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pcover{width:100%;height:240px;object-fit:cover;border-radius:12px;display:block;margin-bottom:14px}
+.pcw{position:relative;margin-bottom:16px}
+.hero.evc{padding:0;display:grid;grid-template-columns:1fr}
+.hero.evc.cov{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
+.hero.evc::before{display:none}
+.hero.evc.cov .evinfo::before{display:none}
+@media(max-width:860px){
+  .hero.evc.cov{grid-template-columns:1fr}
+}
+.pcw .pcover{margin:0}
+.gal .gsel{align-self:start}
+.gal .gsel .linksel{width:100%;margin:0}
+.gl{font-size:13.5px;color:var(--muted);margin-top:2px}
+@media (max-width:760px){
+  .pcover{height:150px}
+  .strip b{font-size:22px}
+}

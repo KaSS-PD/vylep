@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: KaSS Workspace
- * Description: Interné nástroje KaSS Prievidza: evidencia výlepu plagátov, databáza odberateľov, cenník, generátor podkladu k fakturácii a týždenný zoznam plagátov, ktoré sa nesmú prelepiť. Ďalšie nástroje v menu pod názvom: Tržby, Štítky galéria.
- * Version: 1.14.4
+ * Description: Interné nástroje KaSS Prievidza na adrese /workspace/: Výlep plagátov (/workspace/vylep/), Štítky galéria (/workspace/galeria/), Tržby (/workspace/trzby/) a Workspace na prípravu podujatí – podklady, marketing, úlohy, tím (/workspace/).
+ * Version: 1.15.0
  * Author: OZ Ars Preuge
  * Text Domain: kass-vylep
  * Requires at least: 5.8
@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // priamy prístup zakázaný
 }
 
-define( 'KASS_VYLEP_VERSION', '1.14.4' );
+define( 'KASS_VYLEP_VERSION', '1.15.0' );
+define( 'KASS_VYLEP_FILE', __FILE__ );
 define( 'KASS_VYLEP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KASS_VYLEP_URL', plugin_dir_url( __FILE__ ) );
 
@@ -76,3 +77,22 @@ function kass_vylep_init() {
     $public->hooks();
 }
 add_action( 'plugins_loaded', 'kass_vylep_init' );
+
+/**
+ * Workspace (prenesený plugin „KaSS – pracovný priestor“) – priečinok workspace/.
+ * Kým je zapnutý starý plugin pracovného priestoru, nenačíta sa (rovnaké názvy funkcií by sa pobili)
+ * a administrátor vidí upozornenie. Dáta oboch sú tie isté (tabuľka wp_kassp_docs, uploads/kassp/).
+ */
+function kass_vylep_workspace() {
+    if ( defined( 'KASSP_VER' ) ) {
+        add_action( 'admin_notices', function () {
+            if ( ! current_user_can( 'activate_plugins' ) ) { return; }
+            echo '<div class="notice notice-warning"><p><b>KaSS Workspace:</b> Pracovný priestor je už súčasťou tohto pluginu. Kým je zapnutý starý plugin „KaSS – pracovný priestor“, beží ešte na starej adrese /priestor/. Keď starý plugin <b>vypnete</b> (nemažte ho, dáta ostávajú v databáze), presunie sa na /workspace/.</p></div>';
+        } );
+        return;
+    }
+    require_once KASS_VYLEP_PATH . 'workspace/workspace.php';
+}
+add_action( 'plugins_loaded', 'kass_vylep_workspace', 5 );
+
+register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );

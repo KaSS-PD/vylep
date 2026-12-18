@@ -1,0 +1,21 @@
+/* ===== Farby (pomenované farby pre svetlý a tmavý režim) – DIZAJN 1 ===== */
+:root{
+  --bg:#F1F2EE; --surface:#FFFFFF; --surface2:#E8EAE4; --surface3:#F6F7F4; --ink:#1C222C; --muted:#5B6371;
+  --line:#D6D9D1; --accent:#2F4DB8; --accent-soft:#E3E8F8; --accent-ink:#FFFFFF;
+  --ochre:#A97A0F; --good:#2B7A57; --bad:#B3261E; --bad-soft:#F8E4E2; --scrim:rgba(10,12,18,.38);
+  --shadow:0 1px 0 rgba(28,34,44,.06); --pop:0 12px 32px rgba(20,24,32,.16);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+  --bg:#14171D; --surface:#1C2028; --surface2:#272C36; --surface3:#191C23; --ink:#E5E8EE; --muted:#9AA2B1;
+  --line:#323845; --accent:#8FA5FF; --accent-soft:#252D4A; --accent-ink:#0E1220;
+  --ochre:#E0B44A; --good:#5CC28F; --bad:#F2867C; --bad-soft:#3A2224; --scrim:rgba(0,0,0,.55);
+  --shadow:none; --pop:0 12px 32px rgba(0,0,0,.5); color-scheme:dark;}
+}
+:root[data-theme="dark"]{
+  --bg:#14171D; --surface:#1C2028; --surface2:#272C36; --surface3:#191C23; --ink:#E5E8EE; --muted:#9AA2B1;
+  --line:#323845; --accent:#8FA5FF; --accent-soft:#252D4A; --accent-ink:#0E1220;
+  --ochre:#E0B44A; --good:#5CC28F; --bad:#F2867C; --bad-soft:#3A2224; --scrim:rgba(0,0,0,.55);
+  --shadow:none; --pop:0 12px 32px rgba(0,0,0,.5); color-scheme:dark;}

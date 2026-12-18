@@ -33,9 +33,9 @@ class KASS_Vylep_Public {
         return ( $rok >= 2000 && $rok <= 2100 ) ? $rok : 0;
     }
 
-    /** Adresa stránky pre daný rok, napr. https://kasspd.sk/plagaty/2026/ */
+    /** Adresa výlepu pre daný rok, napr. https://kasspd.sk/workspace/vylep/2026/ */
     private function rok_url( $rok ) {
-        return trailingslashit( get_permalink() ) . user_trailingslashit( (string) (int) $rok, 'single_paged' );
+        return KASS_Vylep_Nastroje::rok_url( $rok );
     }
 
     /** /plagaty/2026/ nie je chyba 404 – stránka nemá viac strán, ale číslo je rok. */
@@ -49,9 +49,9 @@ class KASS_Vylep_Public {
         return $skip;
     }
 
-    /** Staré odkazy ?rok=2026 presmeruje na /plagaty/2026/. */
+    /** Staré odkazy ?rok=2026 presmeruje na /workspace/vylep/2026/. */
     public function presmeruj_stary_rok() {
-        if ( isset( $_GET['rok'] ) && $this->is_plagat_page() && ! get_query_var( 'page' ) ) {
+        if ( isset( $_GET['rok'] ) && get_option( 'permalink_structure' ) && $this->is_plagat_page() && ! get_query_var( 'page' ) ) {
             $rok = (int) $_GET['rok'];
             if ( $rok >= 2000 && $rok <= 2100 ) {
                 wp_safe_redirect( $this->rok_url( $rok ), 301 );
@@ -271,7 +271,8 @@ class KASS_Vylep_Public {
         $user    = wp_get_current_user();
         $rok     = $this->rok_z_adresy() ?: (int) date( 'Y' );
         $vylepy  = KASS_Vylep_DB::get_vylepy( array( 'rok' => $rok, 'rucne_poradie' => true ) );
-        $logout_url = wp_nonce_url( add_query_arg( array( 'kass_logout' => '1', 'kass_back' => rawurlencode( get_permalink() ) ), get_permalink() ), 'kass_logout' );
+        $tu         = KASS_Vylep_Nastroje::url( 'vylep' );
+        $logout_url = wp_nonce_url( add_query_arg( array( 'kass_logout' => '1', 'kass_back' => rawurlencode( $tu ) ), $tu ), 'kass_logout' );
 
         // Zoznam organizácií pre filter
         $orgs = KASS_Vylep_DB::get_organizacie();
