@@ -19,7 +19,9 @@ class KASS_Vylep_Sekcia {
 
     /**
      * Položky sekcie v poradí. 'slug' = adresa stránky (admin.php?page=…),
-     * 'nastavenia' = stránka je v Nastaveniach (options-general.php?page=…).
+     * 'nastavenia' = stránka je v Nastaveniach (options-general.php?page=…),
+     * 'pod' = stránka je podstránkou inej položky (napr. Oznam pod Workspace) – vlastnú položku
+     *         v sekcii dostane len vtedy, keď ešte beží starý samostatný plugin v Nastaveniach.
      */
     public static function pluginy() {
         return apply_filters( 'kass_sekcia_pluginy', array(
@@ -28,7 +30,7 @@ class KASS_Vylep_Sekcia {
             array( 'slug' => 'kss-ticketing', 'nazov' => 'Podujatia',         'plugin' => 'KaSS Workspace' ),
             array( 'slug' => 'kmm-mail',      'nazov' => 'Moje maily',        'plugin' => 'KaSS Mail pre Claude' ),
             array( 'slug' => 'github-plugin-sync', 'nazov' => 'Sync plug',    'plugin' => 'GitHub Plugin Sync' ),
-            array( 'slug' => 'kass-oznam',    'nazov' => 'Oznam',             'plugin' => 'Kass Oznam', 'nastavenia' => true, 'ikona' => 'dashicons-megaphone' ),
+            array( 'slug' => 'kass-oznam',    'nazov' => 'Oznam',             'plugin' => 'KaSS Workspace', 'pod' => 'kassp', 'nastavenia' => true, 'ikona' => 'dashicons-megaphone' ),
             array( 'slug' => 'wcs-gcal-sync', 'nazov' => 'Kalendár sync',     'plugin' => 'WCS Google Calendar Sync', 'nastavenia' => true, 'ikona' => 'dashicons-calendar-alt' ),
         ) );
     }
@@ -47,6 +49,16 @@ class KASS_Vylep_Sekcia {
             if ( isset( $m[2] ) && $m[2] === $slug ) { return $k; }
         }
         return null;
+    }
+
+    /** Je stránka podstránkou danej položky menu? */
+    private static function v_podmenu( $rodic, $slug ) {
+        global $submenu;
+        if ( empty( $submenu[ $rodic ] ) ) { return false; }
+        foreach ( $submenu[ $rodic ] as $s ) {
+            if ( isset( $s[2] ) && $s[2] === $slug ) { return true; }
+        }
+        return false;
     }
 
     /** Je stránka v Nastaveniach zaregistrovaná (plugin je zapnutý)? */
@@ -132,6 +144,10 @@ class KASS_Vylep_Sekcia {
                     $nast = ! empty( $p['nastavenia'] );
                     $je   = $nast ? self::v_nastaveniach( $p['slug'] ) : ( self::najdi( $p['slug'] ) !== null );
                     $url  = $nast ? admin_url( 'options-general.php?page=' . $p['slug'] ) : admin_url( 'admin.php?page=' . $p['slug'] );
+                    if ( ! empty( $p['pod'] ) && self::v_podmenu( $p['pod'], $p['slug'] ) ) {
+                        $je  = true;
+                        $url = admin_url( 'admin.php?page=' . $p['slug'] );
+                    }
                     ?>
                     <tr>
                         <td><strong><?php echo esc_html( $p['nazov'] ); ?></strong></td>
