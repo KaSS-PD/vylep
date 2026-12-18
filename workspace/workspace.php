@@ -252,9 +252,27 @@ add_action('template_redirect', function () {
             . '<script>' . file_get_contents(KASSP_DIR . 'app/shim.js') . '</script>';
     $pos = strpos($html, '<script>');
     $html = substr($html, 0, $pos) . $inject . "\n" . substr($html, $pos);
+    $html = kassp_pridaj_listu($html);
     echo $html;
     exit;
 });
+
+/**
+ * Horná lišta ako vo Výlepe, Tržbách a Štítkoch (logo KaSS + rolovacie menu nástrojov)
+ * sa vloží hneď za <body>. Ak by trieda nástrojov chýbala, aplikácia ostane bez lišty.
+ */
+function kassp_pridaj_listu($html) {
+    if (!class_exists('KASS_Vylep_Nastroje') || !method_exists('KASS_Vylep_Nastroje', 'hlavicka_vlavo')) return $html;
+    $css_f = KASS_VYLEP_PATH . 'public/css/lista-workspace.css';
+    if (!is_readable($css_f)) return $html;
+    ob_start();
+    KASS_Vylep_Nastroje::hlavicka_vlavo('workspace');
+    $vlavo = ob_get_clean();
+    $lista = '<div class="kws-lista" role="banner"><div class="kp-header-left">' . $vlavo . '</div></div>';
+    $html = preg_replace('~</head>~i', '<style>' . "\n" . file_get_contents($css_f) . '</style>' . "\n" . '</head>', $html, 1);
+    $html = preg_replace('~<body([^>]*)>~i', '<body$1 class="kws-s-listou">' . "\n" . $lista, $html, 1);
+    return $html;
+}
 
 function kassp_serve_blob($id) {
     if (!is_user_logged_in() || !current_user_can(KASSP_CAP)) { status_header(403); echo 'Forbidden'; return; }
