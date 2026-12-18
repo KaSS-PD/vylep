@@ -31,7 +31,7 @@ Vľavo hore na stránke aplikácie je logo KaSS a za ním názov nástroja. Klik
 
 - **Výlep plagátov** – `/plagaty/` (a `/plagaty/2026/`), všetko ako doteraz.
 - **Tržby** – `/plagaty/trzby/` (mesiac: `?mesiac=2026-12`). Evidencia uzávierok z ERP podľa tlačiva Prehľad tržieb: zadáš dátum, číslo uzávierky, sumu Celkom a koľko z nej bolo kartou; základ dane a DPH sa dopočítajú podľa sadzby platnej v deň uzávierky (dajú sa aj prepísať, ak ERP ukazuje inak). Ikonka tlačiarne vytlačí mesačný prehľad na A4 v podobe tlačiva s podpisom „Vypracoval“. Hlavičku tlačiva a sadzby DPH (20 % do 31. 12. 2024, 23 % od 1. 1. 2025) mení správca v nastaveniach (ozubené koliesko).
-- **Štítky galéria** – `/plagaty/stitky/`, zatiaľ len pripravené miesto.
+- **Štítky galéria** – `/plagaty/stitky/`, štítky k dielam pre Galériu Imricha Vysočana (A4, 2 × 7, 105 × 42 mm) z textu, Wordu, Excelu alebo CSV, náhľad hárkov a PDF. Písmo Trebuchet MS (obyčajné aj tučné) sa raz nahrá pretiahnutím .ttf do nástroja; uloží sa do `uploads/kass-vylep/pisma`, nie do repozitára.
 
 Ak WordPress nepoužíva „pekné“ adresy, nástroj je na `/?page_id=…&nastroj=trzby`.
 

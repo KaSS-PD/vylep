@@ -88,6 +88,69 @@
 }
 
 /* ===== ŠTÍTKY GALÉRIA ===== */
-.ks-wrap { max-width: 640px; margin: 40px auto; padding: 24px 26px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; color: #e5e7eb; font-size: 14px; line-height: 1.55; }
-.ks-wrap h2 { margin: 0 0 8px; font-size: 17px; color: #fff; }
-.ks-wrap p { margin: 0 0 8px; color: rgba(255,255,255,.7); }
+.kp-app-stitky .kn-body { display: flex; overflow: hidden; padding: 6px 0 0; }
+.ks-app { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0,400px) minmax(0,1fr); gap: 24px; color: #e5e7eb; font-size: 14px; line-height: 1.5; }
+.ks-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; padding-bottom: 12px; }
+.ks-sheets { display: flex; flex-direction: column; gap: 20px; align-items: center; overflow: auto; padding: 4px 4px 24px; min-height: 0; }
+@media (max-width: 900px) {
+    .kp-app-stitky .kn-body { overflow: auto; display: block; }
+    .ks-app { grid-template-columns: minmax(0,1fr); }
+    .ks-side, .ks-sheets { overflow: visible; }
+}
+.ks-hlava { display: flex; align-items: center; gap: 12px; flex: none; }
+.ks-hlava img { height: 38px; width: auto; background: #fff; padding: 3px; border-radius: 3px; }
+.ks-hlava h2 { margin: 0; font-size: 17px; line-height: 1.2; color: #fff; }
+.ks-hlava p { margin: 2px 0 0; font-size: 12px; color: rgba(255,255,255,.55); }
+.ks-card { flex: none; display: flex; flex-direction: column; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 12px 14px; }
+.ks-lbl { display: block; font-weight: 700; margin: 0 0 10px; color: #fff; }
+.ks-app textarea#ks-src {
+    box-sizing: border-box; width: 100%; min-height: 120px; resize: vertical; margin: 0 !important;
+    font: 14px/1.4 "Trebuchet MS", sans-serif !important; color: #fff !important;
+    background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.18) !important;
+    border-radius: 6px !important; padding: 10px !important; box-shadow: none !important; outline: none;
+}
+.ks-app textarea#ks-src:focus { border-color: rgba(255,255,255,.5) !important; }
+.ks-drop {
+    flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 86px; margin: 0;
+    border: 2px dashed rgba(255,255,255,.2); border-radius: 10px; text-align: center; cursor: pointer; padding: 12px;
+    color: rgba(255,255,255,.8); transition: background .15s, border-color .15s;
+}
+.ks-drop b { font-size: 15px; }
+.ks-dropin { display: inline-flex; align-items: center; gap: 8px; }
+.ks-drop:hover, .ks-drop.over { border-color: rgba(255,255,255,.6); background: rgba(255,255,255,.06); }
+.ks-tools { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 8px; }
+.ks-tools span { font-size: 12px; color: rgba(255,255,255,.55); margin-right: 4px; }
+.ks-tools button {
+    min-height: 26px !important; min-width: 30px; padding: 2px 6px !important; margin: 0 !important; font-size: 12px !important; font-weight: 400 !important;
+    color: rgba(255,255,255,.7) !important; background: transparent !important; border: 1px solid rgba(255,255,255,.2) !important; border-radius: 4px !important; cursor: pointer; box-shadow: none !important;
+}
+.ks-tools button:hover { color: #fff !important; border-color: rgba(255,255,255,.6) !important; }
+.ks-tools button[hidden] { display: none !important; }
+.ks-tools .ks-clr { margin-left: auto !important; display: inline-flex; align-items: center; justify-content: center; }
+.ks-tools .ks-clr:hover { color: #f87171 !important; border-color: #f87171 !important; }
+.ks-tools .ks-undo { margin-left: auto !important; color: #fff !important; }
+.ks-tools .ks-undo:not([hidden]) + .ks-clr { margin-left: 0 !important; }
+.ks-warn { font-size: 12px; margin: 8px 0 0; padding-left: 18px; color: #f87171; max-height: 16vh; overflow: auto; }
+.ks-warn:empty { display: none; }
+.ks-warn b { font-weight: 400; color: #fff; }
+.ks-dlbox { flex: none; }
+.ks-pis { margin: 0 0 8px; font-size: 12px; color: #fbbf24; }
+.ks-pis:empty { display: none; }
+.ks-dlbtn {
+    width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0 !important;
+    background: #c0392b !important; color: #fff !important; border: none !important; border-radius: 7px !important;
+    font-size: 14px !important; font-weight: 600 !important; cursor: pointer; box-shadow: none !important;
+}
+.ks-dlbtn:hover { background: #a93226 !important; }
+.ks-dlbtn:disabled { opacity: .4; cursor: default; }
+.ks-status { display: block; text-align: center; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.6); min-height: 1.5em; }
+.ks-status:empty { display: none; }
+.ks-sheetwrap { width: 100%; max-width: 640px; }
+.ks-sheetwrap h2 { font-size: 12px; color: rgba(255,255,255,.55); margin: 0 0 6px; font-weight: 400; }
+.ks-sheet { position: relative; width: 100%; aspect-ratio: 210/297; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.5); overflow: hidden; }
+.ks-inner { position: absolute; left: 0; top: 0; width: 595.28pt; height: 841.89pt; transform-origin: 0 0; color: #000; }
+.ks-lab { position: absolute; width: 297.64pt; height: 119.06pt; outline: .5pt dashed #ddd; }
+.ks-lab span { position: absolute; white-space: pre; line-height: normal; color: #000; }
+.ks-lab .ks-u { position: absolute; height: .93pt; background: #000; }
+.ks-lab img { position: absolute; max-width: none; }
+.ks-empty { color: rgba(255,255,255,.5); text-align: center; padding: 40px; }

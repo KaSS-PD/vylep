@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Výlep plagátov
  * Description: Evidencia výlepu plagátov, databáza odberateľov, cenník, generátor podkladu k fakturácii a týždenný zoznam plagátov, ktoré sa nesmú prelepiť. Ďalšie nástroje v menu pod názvom: Tržby, Štítky galéria.
- * Version: 1.11.1
+ * Version: 1.12.0
  * Author: OZ Ars Preuge
  * Text Domain: kass-vylep
  * Requires at least: 5.8
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // priamy prístup zakázaný
 }
 
-define( 'KASS_VYLEP_VERSION', '1.11.1' );
+define( 'KASS_VYLEP_VERSION', '1.12.0' );
 define( 'KASS_VYLEP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KASS_VYLEP_URL', plugin_dir_url( __FILE__ ) );
 
@@ -68,6 +68,7 @@ function kass_vylep_init() {
     // Nástroje (menu pod názvom, adresy /plagaty/trzby/ …) a ich AJAX
     KASS_Vylep_Nastroje::hooks();
     KASS_Vylep_Trzby::hooks();
+    KASS_Vylep_Stitky::hooks();
     // Shortcode a frontend fungujú vždy (aj pre neprihlásených)
     $public = new KASS_Vylep_Public();
     $public->hooks();
