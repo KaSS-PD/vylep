@@ -20,18 +20,19 @@ class KASS_Vylep_Sekcia {
     /**
      * Položky sekcie v poradí. 'slug' = adresa stránky (admin.php?page=…),
      * 'nastavenia' = stránka je v Nastaveniach (options-general.php?page=…),
-     * 'pod' = stránka je podstránkou inej položky (napr. Oznam pod Workspace) – vlastnú položku
-     *         v sekcii dostane len vtedy, keď ešte beží starý samostatný plugin v Nastaveniach.
+     * 'pod' = stránka patrí pod inú položku (Oznam a Mail pod Workspace). Samostatnú položku
+     *         plugin presunieme medzi podstránky tej položky; adresa admin.php?page=… ostáva.
+     *         Oznam dostane vlastnú položku len vtedy, keď ešte beží starý plugin v Nastaveniach.
      */
     public static function pluginy() {
         return apply_filters( 'kass_sekcia_pluginy', array(
-            array( 'slug' => 'kass-vylep',    'nazov' => 'Výlep plagátov',    'plugin' => 'KaSS Workspace' ),
             array( 'slug' => 'kassp',         'nazov' => 'Workspace',         'plugin' => 'KaSS Workspace' ),
+            array( 'slug' => 'kass-vylep',    'nazov' => 'Výlep',             'plugin' => 'KaSS Workspace' ),
             array( 'slug' => 'kss-ticketing', 'nazov' => 'Podujatia',         'plugin' => 'KaSS Workspace' ),
-            array( 'slug' => 'kmm-mail',      'nazov' => 'Moje maily',        'plugin' => 'KaSS Mail pre Claude' ),
             array( 'slug' => 'github-plugin-sync', 'nazov' => 'Sync plug',    'plugin' => 'GitHub Plugin Sync' ),
-            array( 'slug' => 'kass-oznam',    'nazov' => 'Oznam',             'plugin' => 'KaSS Workspace', 'pod' => 'kassp', 'nastavenia' => true, 'ikona' => 'dashicons-megaphone' ),
             array( 'slug' => 'wcs-gcal-sync', 'nazov' => 'Kalendár sync',     'plugin' => 'WCS Google Calendar Sync', 'nastavenia' => true, 'ikona' => 'dashicons-calendar-alt' ),
+            array( 'slug' => 'kass-oznam',    'nazov' => 'Oznam',             'plugin' => 'KaSS Workspace', 'pod' => 'kassp', 'nastavenia' => true, 'ikona' => 'dashicons-megaphone' ),
+            array( 'slug' => 'kmm-mail',      'nazov' => 'Mail',              'plugin' => 'KaSS Mail pre Claude', 'pod' => 'kassp' ),
         ) );
     }
 
@@ -85,11 +86,31 @@ class KASS_Vylep_Sekcia {
             }
             $k = self::najdi( $p['slug'] );
             if ( $k === null ) { continue; }
+            if ( ! empty( $p['pod'] ) && self::presun( $k, $p ) ) { continue; }
             // Len popisok v bočnom menu (pôvodne sa dva pluginy volali „KaSS“); stránky sa nemenia.
             $menu[ $k ][0] = esc_html( $p['nazov'] );
         }
+        // Výlep má v menu ikonku štetca ako v menu nástrojov na webe (kreslí ju CSS nižšie).
+        $k = self::najdi( 'kass-vylep' );
+        if ( $k !== null ) { $menu[ $k ][6] = 'dashicons-admin-appearance'; $menu[ $k ][4] .= ' kass-ikona-vylep'; }
         $k = self::najdi( self::HLAVA );
         if ( $k !== null ) { $menu[ $k ][4] .= ' kass-sekcia-hlava'; }
+    }
+
+    /**
+     * Samostatnú položku menu presunie medzi podstránky rodiča (napr. Moje maily → Workspace → Mail).
+     * Stránka si nechá adresu admin.php?page=… aj svoju funkciu: WordPress ju stále nájde pod pôvodným
+     * názvom háčika, lebo ten sa určuje podľa toho, že stránka bola zaregistrovaná ako hlavná položka.
+     * Ak rodič v menu nie je alebo k nemu používateľ nemá prístup, položka ostane, kde bola.
+     */
+    private static function presun( $k, $p ) {
+        global $menu;
+        $r = self::najdi( $p['pod'] );
+        if ( $r === null || ! current_user_can( $menu[ $r ][1] ) ) { return false; }
+        $cap = $menu[ $k ][1];
+        unset( $menu[ $k ] );
+        add_submenu_page( $p['pod'], $p['nazov'], $p['nazov'], $cap, $p['slug'], '' );
+        return true;
     }
 
     /** Sekcia KaSS hneď pod Nástenkou, za ňou oddeľovač. */
@@ -121,6 +142,7 @@ class KASS_Vylep_Sekcia {
         .folded #adminmenu li.kass-sekcia-hlava { display: none; }
         #adminmenu li.kass-sekcia-ciara { height: auto; margin: 6px 0; }
         #adminmenu li.kass-sekcia-ciara div.separator { height: 1px; margin: 0 12px; padding: 0; background: rgba(240, 246, 252, .3); }
+        #adminmenu li.kass-ikona-vylep div.wp-menu-image:before { content: ""; display: block; width: 20px; height: 20px; margin: 7px auto 0; padding: 0; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%227%22%20rx%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M7%2010v2M10%2010v2M14%2010v2M17%2010v2%22%2F%3E%3Cpath%20d%3D%22M12%2012v2%22%2F%3E%3Crect%20x%3D%2210.5%22%20y%3D%2214%22%20width%3D%223%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3C%2Fsvg%3E") center / 20px 20px no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%227%22%20rx%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M7%2010v2M10%2010v2M14%2010v2M17%2010v2%22%2F%3E%3Cpath%20d%3D%22M12%2012v2%22%2F%3E%3Crect%20x%3D%2210.5%22%20y%3D%2214%22%20width%3D%223%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3C%2Fsvg%3E") center / 20px 20px no-repeat; }
         </style>
         <script>
         document.addEventListener( 'DOMContentLoaded', function () {
